@@ -17,10 +17,12 @@ type Category = keyof typeof timeCategories;
 
 export function TimeForm({
   task,
+  afterCompletion,
   onClose,
 }: {
   task?: Task;
-  onClose: () => void;
+  afterCompletion: boolean;
+  onClose: (recorded?: boolean) => void;
 }) {
   const { store, notify } = useWorkspace();
   const data = useStore(store, (state) => state.data);
@@ -70,7 +72,7 @@ export function TimeForm({
       return;
     }
     notify('已记录用时。');
-    onClose();
+    onClose(true);
   }
   return (
     <Dialog
@@ -84,7 +86,7 @@ export function TimeForm({
             保存用时
           </Button>
           <Button variant="secondary" onClick={requestClose}>
-            {task ? '跳过' : '取消'}
+            {afterCompletion ? '跳过' : '取消'}
           </Button>
         </div>
       )}
@@ -96,9 +98,9 @@ export function TimeForm({
         onSubmit={submit}
         onChange={() => setDirty(true)}
       >
-        {task && (
+        {afterCompletion && task && (
           <p className="small muted">
-            已完成任务。可以记录实际用时，也可以跳过。
+            已完成任务《{task.title}》。可以记录实际用时，也可以跳过。
           </p>
         )}
         <div className="field-pair">

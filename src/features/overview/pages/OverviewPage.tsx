@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { overviewModel } from '@/domain/selectors/overview';
 import { areaLabels, taskArea } from '@/domain/selectors/priority';
@@ -66,6 +66,7 @@ export function OverviewPage() {
   const [purge, setPurge] = useState(false);
   const [capacity, setCapacity] = useState(false);
   const [problem, setProblem] = useState('');
+  const focusHeading = useRef<HTMLHeadingElement>(null);
   const { complete, start, timeDialog } = useTaskActions();
   const current =
     model.focus.find(({ task }) => task.id === alternate) ?? model.focus[0];
@@ -143,7 +144,9 @@ export function OverviewPage() {
           className="focus-section stack"
           aria-labelledby="focus-heading"
         >
-          <h2 id="focus-heading">今日焦点</h2>
+          <h2 id="focus-heading" ref={focusHeading} tabIndex={-1}>
+            今日焦点
+          </h2>
           {!current ? (
             <EmptyState
               action={<Button onClick={() => setForm(true)}>添加任务</Button>}
@@ -173,12 +176,21 @@ export function OverviewPage() {
               <div className="actions">
                 <Button
                   variant="secondary"
-                  onClick={() => complete(current.task, true)}
+                  onClick={() => {
+                    focusHeading.current?.focus();
+                    complete(current.task, true);
+                  }}
                 >
                   完成
                 </Button>
                 {current.task.status === 'todo' && (
-                  <Button variant="text" onClick={() => start(current.task)}>
+                  <Button
+                    variant="text"
+                    onClick={() => {
+                      focusHeading.current?.focus();
+                      start(current.task);
+                    }}
+                  >
                     开始
                   </Button>
                 )}

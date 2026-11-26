@@ -7,7 +7,10 @@ import { TimeForm } from '../forms/TimeForm';
 
 export function useTaskActions() {
   const { store, notify } = useWorkspace();
-  const [timing, setTiming] = useState<{ task?: Task }>();
+  const [timing, setTiming] = useState<{
+    task?: Task;
+    afterCompletion: boolean;
+  }>();
   function complete(task: Task, value: boolean) {
     const result = store.dispatch(completeTask(task.id, value));
     if (result.kind !== 'ok') {
@@ -15,7 +18,7 @@ export function useTaskActions() {
       return;
     }
     notify(value ? '已完成任务。' : '已恢复为待办。');
-    if (value) setTiming({ task });
+    if (value) setTiming({ task, afterCompletion: true });
   }
   function start(task: Task) {
     const result = store.dispatch(setTaskStatus(task.id, 'doing'));
@@ -51,9 +54,9 @@ export function useTaskActions() {
     complete,
     start,
     remove,
-    record: (task?: Task) => setTiming({ task }),
+    record: (task?: Task) => setTiming({ task, afterCompletion: false }),
     timeDialog: timing ? (
-      <TimeForm task={timing.task} onClose={() => setTiming(undefined)} />
+      <TimeForm {...timing} onClose={() => setTiming(undefined)} />
     ) : null,
   };
 }

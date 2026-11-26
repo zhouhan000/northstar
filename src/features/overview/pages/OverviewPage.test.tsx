@@ -154,3 +154,25 @@ test('demo purge backs up first and retains personal records', async () => {
     dispose();
   }
 });
+
+test('starting the focus and skipping optional time after completing it keep focus in the updated section', async () => {
+  const data = createEmpty();
+  data.tasks = [{ ...fixedWeek().tasks[5]!, estimateMin: 25 }];
+  const { dispose, store } = await renderOverview(data);
+  try {
+    const focus = await screen.findByRole('region', { name: '今日焦点' });
+    const heading = within(focus).getByRole('heading', { name: '今日焦点' });
+    await userEvent.click(within(focus).getByRole('button', { name: '开始' }));
+    expect(heading).toHaveFocus();
+    expect(within(focus).getByText(/截止 · 进行中$/)).toBeVisible();
+    await userEvent.click(within(focus).getByRole('button', { name: '完成' }));
+    const prompt = screen.getByRole('dialog', { name: '记录用时' });
+    expect(within(prompt).getByLabelText('分钟')).toHaveValue(25);
+    await userEvent.click(within(prompt).getByRole('button', { name: '跳过' }));
+    expect(heading).toHaveFocus();
+    expect(store.getState().data.tasks[0]?.status).toBe('done');
+    expect(store.getState().data.timeLogs).toHaveLength(0);
+  } finally {
+    dispose();
+  }
+});

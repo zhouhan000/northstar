@@ -438,7 +438,27 @@ export function NorthAxis({
             ))}
           </ul>
           <div>
-            <Button variant="text" onClick={closeGroup}>
+            <Button
+              variant="text"
+              onClick={closeGroup}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  event.preventDefault();
+                  closeGroup();
+                }
+                if (event.key === 'Tab' && !event.shiftKey) {
+                  const next =
+                    groupOpener.current?.parentElement?.nextElementSibling?.querySelector<HTMLElement>(
+                      '.axis-node',
+                    );
+                  if (next) {
+                    event.preventDefault();
+                    setExpanded(undefined);
+                    next.focus();
+                  }
+                }
+              }}
+            >
               收起节点
             </Button>
           </div>

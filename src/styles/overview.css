@@ -151,6 +151,7 @@
   stroke-width: var(--line);
 }
 .axis-stem {
+  fill: none;
   stroke: var(--edge);
   stroke-width: var(--line);
 }
@@ -409,6 +410,12 @@
 @media (width < 640px) {
   .overview-add--wide {
     display: none;
+  }
+  .focus-section {
+    gap: var(--s-3);
+  }
+  .focus-title {
+    margin-block-start: 0;
   }
   .candidate-ledger > li {
     gap: 0 var(--s-2);

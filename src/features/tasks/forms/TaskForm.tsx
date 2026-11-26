@@ -139,7 +139,22 @@ export function TaskForm({
     },
   ] as const;
 
-  if (completed) return <TimeForm task={completed} onClose={onClose} />;
+  if (completed)
+    return (
+      <TimeForm
+        task={completed}
+        afterCompletion
+        onClose={(recorded) => {
+          if (!task) {
+            notify(
+              recorded ? '已添加任务并记录用时。' : '已添加任务。',
+              <a href={`#${taskPath(completed.id)}`}>查看</a>,
+            );
+          }
+          onClose();
+        }}
+      />
+    );
 
   return (
     <Dialog

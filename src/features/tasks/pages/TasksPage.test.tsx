@@ -301,3 +301,50 @@ test('dirty footer cancellation protects the draft and first status completion o
     dispose();
   }
 });
+
+test('manual logging on an unfinished task does not report a completion', async () => {
+  const { store, dispose } = await renderTasks();
+  try {
+    const row = (
+      await screen.findByRole('heading', { name: '整理资料' })
+    ).closest('li')!;
+    await userEvent.click(within(row).getByRole('button', { name: '记用时' }));
+    const dialog = screen.getByRole('dialog', { name: '记录用时' });
+    expect(within(dialog).queryByText(/已完成任务/)).not.toBeInTheDocument();
+    expect(within(dialog).getByLabelText('关联任务')).toHaveValue('T6');
+    await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
+    expect(
+      store.getState().data.tasks.find(({ id }) => id === 'T6')?.status,
+    ).toBe('todo');
+  } finally {
+    dispose();
+  }
+});
+
+test('quick add as completed still offers the source after skipping optional logging', async () => {
+  const { dispose } = await renderTasks('/settings');
+  try {
+    await screen.findByRole('heading', { name: '设置与数据', level: 1 });
+    fireEvent.keyDown(document.body, { key: 'q' });
+    const dialog = screen.getByRole('dialog', { name: '添加任务' });
+    const title = within(dialog).getByLabelText('任务标题');
+    fireEvent.change(title, { target: { value: '补录最近完成的任务' } });
+    await userEvent.click(within(dialog).getByText('任务详情与关联'));
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText('状态'),
+      'done',
+    );
+    fireEvent.keyDown(title, { key: 'Enter', ctrlKey: true });
+    const followUp = screen.getByRole('dialog', { name: '记录用时' });
+    await userEvent.click(
+      within(followUp).getByRole('button', { name: '跳过' }),
+    );
+    expect(window.location.hash).toBe('#/settings');
+    await userEvent.click(await screen.findByRole('link', { name: '查看' }));
+    expect(
+      await screen.findByRole('heading', { name: '补录最近完成的任务' }),
+    ).toBeVisible();
+  } finally {
+    dispose();
+  }
+});
