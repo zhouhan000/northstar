@@ -31,8 +31,17 @@ export function downloadFile(file: Download) {
 }
 
 function useWorkspaceController(store: Store) {
-  const [notice, setNotice] = useState('');
-  const clearNotice = useCallback(() => setNotice(''), []);
+  const [notice, setNotice] = useState<{
+    text: string;
+    action?: ReactNode;
+    undo?: boolean;
+  }>();
+  const clearNotice = useCallback(() => setNotice(undefined), []);
+  const notify = useCallback(
+    (text: string, action?: ReactNode, undo = false) =>
+      setNotice({ text, action, undo }),
+    [],
+  );
   const exportCurrent = useCallback(() => {
     const file = store.exportSnapshot();
     if (!file) return;
@@ -49,19 +58,19 @@ function useWorkspaceController(store: Store) {
         updateSettings({ lastExportedAt: new Date().toISOString() }),
       );
     }
-    setNotice(
+    notify(
       size > MAX_IMPORT_BYTES
         ? '已发起下载。文件超过 5 MiB，当前无法直接重新导入。'
         : '已发起数据下载。',
     );
-  }, [store]);
+  }, [store, notify]);
 
-  return { notice, clearNotice, exportCurrent, notify: setNotice };
+  return { notice, clearNotice, exportCurrent, notify };
 }
 
 const Workspace = createContext<{
   store: Store;
-  notify: (notice: string) => void;
+  notify: (notice: string, action?: ReactNode, undo?: boolean) => void;
   exportCurrent: () => void;
 } | null>(null);
 
@@ -77,9 +86,16 @@ export function WorkspaceProvider({
   return (
     <Workspace.Provider value={{ store, notify, exportCurrent }}>
       {children}
-      <LiveRegion hidden>{notice}</LiveRegion>
+      <LiveRegion hidden>{notice?.text}</LiveRegion>
       {notice && (
-        <Toast message={notice} onDismiss={clearNotice} announce={false} />
+        <Toast
+          key={notice.text}
+          message={notice.text}
+          onDismiss={clearNotice}
+          announce={false}
+          action={notice.action}
+          undo={notice.undo ? notice.action : undefined}
+        />
       )}
     </Workspace.Provider>
   );

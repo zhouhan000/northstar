@@ -19,6 +19,7 @@ interface DialogProps {
   busy?: boolean;
   footer?: ReactNode;
   returnFocusTo?: RefObject<HTMLElement | null>;
+  submitFormId?: string;
 }
 
 export function Dialog({
@@ -29,6 +30,7 @@ export function Dialog({
   busy = false,
   footer,
   returnFocusTo,
+  submitFormId,
 }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
@@ -65,6 +67,18 @@ export function Dialog({
   }
 
   function trap(event: KeyboardEvent<HTMLDialogElement>) {
+    if (
+      submitFormId &&
+      !busy &&
+      !confirmingExit &&
+      event.key === 'Enter' &&
+      !event.nativeEvent.isComposing &&
+      (event.ctrlKey || event.metaKey)
+    ) {
+      event.preventDefault();
+      const form = document.getElementById(submitFormId);
+      if (form instanceof HTMLFormElement) form.requestSubmit();
+    }
     if (event.key !== 'Tab') return;
     const items = [
       ...event.currentTarget.querySelectorAll<HTMLElement>(focusable),

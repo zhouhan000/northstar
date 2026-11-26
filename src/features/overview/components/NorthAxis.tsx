@@ -1,0 +1,391 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from 'react';
+import { Link } from 'react-router-dom';
+import { claimAxisAnimation } from '@/data/storage/axisSession';
+import { diffDays } from '@/domain/dates';
+import { buildAxisModel, type AxisEvent } from '@/domain/selectors/timeline';
+import type { AppData } from '@/domain/types';
+import { taskPath } from '@/features/tasks';
+import { Button, Dialog, Segmented } from '@/ui/primitives';
+
+type Range = '30' | '90' | 'target';
+const axisOptions = [
+  { value: '30', label: '30 天' },
+  { value: '90', label: '90 天' },
+  { value: 'target', label: '到目标日期' },
+] as const;
+const kindNames = {
+  target: '目标日期',
+  task: '任务截止',
+  exam: '考试',
+  milestone: '里程碑',
+  application: '投递截止',
+  interview: '面试',
+};
+const shortDate = (date: string) => date.slice(5).replace('-', '/');
+
+function eventLabel(event: AxisEvent) {
+  return `${event.date} ${kindNames[event.kind]}：${event.title}`;
+}
+
+export function NorthAxis({
+  today,
+  events,
+  target,
+  goals,
+}: {
+  today: string;
+  events: AxisEvent[];
+  target?: AppData['goals'][number];
+  goals: AppData['goals'];
+}) {
+  const [range, setRange] = useState<Range>('30');
+  const [list, setList] = useState(false);
+  const [expanded, setExpanded] = useState<number>();
+  const [selectedGoal, setSelectedGoal] = useState<string>();
+  const [width, setWidth] = useState(1000);
+  const widthProbe = useRef<HTMLDivElement>(null);
+  const [drawing, setDrawing] = useState(false);
+  const id = useId();
+  const targetDays = target?.targetDate
+    ? diffDays(target.targetDate, today)
+    : undefined;
+  const days = range === 'target' ? (targetDays ?? 30) : Number(range);
+  const model = useMemo(
+    () => buildAxisModel(events, today, width, days),
+    [events, today, width, days],
+  );
+  const goal = goals.find((entry) => entry.id === selectedGoal);
+  const options =
+    targetDays === undefined ? axisOptions.slice(0, 2) : axisOptions;
+  const selectedGroup =
+    expanded === undefined ? undefined : model.groups[expanded];
+
+  useLayoutEffect(() => {
+    const node = widthProbe.current;
+    if (!node) return;
+    function measure() {
+      if (node?.clientWidth) setWidth(node.clientWidth);
+    }
+    measure();
+    const observer =
+      typeof ResizeObserver === 'undefined'
+        ? undefined
+        : new ResizeObserver(measure);
+    observer?.observe(node);
+    return () => observer?.disconnect();
+  }, [list]);
+  useEffect(() => {
+    if (claimAxisAnimation()) setDrawing(true);
+  }, []);
+  useEffect(() => {
+    if (!drawing) return;
+    const timer = setTimeout(() => setDrawing(false), 700);
+    return () => clearTimeout(timer);
+  }, [drawing]);
+
+  function link(
+    event: AxisEvent,
+    children: React.ReactNode,
+    className?: string,
+  ) {
+    return event.kind === 'task' ? (
+      <Link
+        className={className}
+        to={taskPath(event.id)}
+        aria-label={eventLabel(event)}
+        title={event.title}
+      >
+        {children}
+      </Link>
+    ) : (
+      <button
+        type="button"
+        className={className}
+        aria-label={eventLabel(event)}
+        title={event.title}
+        onClick={() => setSelectedGoal(event.id)}
+      >
+        {children}
+      </button>
+    );
+  }
+
+  return (
+    <section className="north-axis stack" aria-labelledby="north-axis-title">
+      <div className="axis-head">
+        <div className="section-heading">
+          <h2 id="north-axis-title">北轴</h2>
+          <p className="small muted">
+            从今天到下一步。查看目标日期与任务截止。
+          </p>
+        </div>
+        <div className="axis-controls">
+          <Segmented
+            label="北轴范围"
+            name={`${id}-range`}
+            value={range === 'target' && !targetDays ? '30' : range}
+            options={options}
+            onChange={(value) => {
+              setRange(value);
+              setExpanded(undefined);
+            }}
+          />
+          <Button
+            variant="text"
+            aria-pressed={list}
+            onClick={() => {
+              setList(!list);
+              setExpanded(undefined);
+            }}
+          >
+            {list ? '返回时间轴' : '以列表查看'}
+          </Button>
+        </div>
+      </div>
+      <div className="axis-context">
+        <span>
+          <strong>今天</strong> <time dateTime={today}>{today}</time>
+        </span>
+        {target?.targetDate && targetDays !== undefined && (
+          <span>
+            距 <time dateTime={target.targetDate}>{target.targetDate}</time>{' '}
+            还有{' '}
+            <strong>
+              {targetDays >= 7
+                ? `${Math.floor(targetDays / 7)} 周`
+                : `${targetDays} 天`}
+            </strong>
+          </span>
+        )}
+      </div>
+      <div ref={widthProbe} className="axis-measure">
+        {!list && (
+          <div
+            className={`axis-board ${drawing ? 'axis-board--draw' : ''}`}
+            aria-label="北轴横向时间线"
+          >
+            <svg
+              className="axis-graphic"
+              aria-hidden="true"
+              viewBox={`0 0 ${width} 196`}
+              preserveAspectRatio="none"
+            >
+              <defs>
+                <pattern
+                  id={`${id}-past`}
+                  width="7"
+                  height="7"
+                  patternUnits="userSpaceOnUse"
+                >
+                  <path
+                    d="M-2 2 2 -2 M0 7 7 0 M5 9 9 5"
+                    className="axis-hatch"
+                  />
+                </pattern>
+              </defs>
+              <rect
+                x="0"
+                y="76"
+                width={model.todayX}
+                height="16"
+                fill={`url(#${id}-past)`}
+              />
+              <line x1="0" x2={width} y1="92" y2="92" className="axis-line" />
+              {model.ticks.map(({ date, x, kind }) => (
+                <g key={date}>
+                  <line
+                    x1={x}
+                    x2={x}
+                    y1="92"
+                    y2={kind === 'month' ? 106 : 99}
+                    className="axis-tick"
+                  />
+                  {kind === 'month' && x < width - 17 && (
+                    <text x={x + 3} y="120" className="axis-month">
+                      {Number(date.slice(5, 7))} 月
+                    </text>
+                  )}
+                </g>
+              ))}
+              <path
+                d={`M${model.todayX} 65 l-4 7 h8 Z M${model.todayX} 72 v26`}
+                className="axis-origin"
+              />
+              {model.groups.map((group, index) => {
+                const event = group.events[0]!;
+                const y = group.lane === 0 ? 55 : 132;
+                return (
+                  <g
+                    key={`${event.kind}:${event.id}`}
+                    className="axis-rod"
+                    style={
+                      {
+                        '--axis-delay': `calc(${Math.min(index, 10)} * var(--motion-axis-stagger))`,
+                      } as CSSProperties
+                    }
+                  >
+                    <line
+                      x1={group.x}
+                      x2={group.x}
+                      y1="92"
+                      y2={y}
+                      className="axis-stem"
+                    />
+                    {group.events.length > 1 ? (
+                      <circle
+                        cx={group.x}
+                        cy="92"
+                        r="5"
+                        className="axis-aggregate"
+                      />
+                    ) : event.kind === 'target' ? (
+                      <rect
+                        x={group.x - 4}
+                        y="88"
+                        width="8"
+                        height="8"
+                        className="axis-goal"
+                      />
+                    ) : (
+                      <path
+                        d={`M${group.x} 87 l5 5 -5 5 -5 -5 Z`}
+                        className="axis-task"
+                      />
+                    )}
+                  </g>
+                );
+              })}
+            </svg>
+            {model.groups.map((group, index) => {
+              const event = group.events[0]!;
+              const x = Math.max(50, Math.min(width - 50, group.x));
+              const labels = (
+                <>
+                  <span>{shortDate(event.date)}</span>
+                  <strong>
+                    {Array.from(event.title).slice(0, 14).join('')}
+                    {Array.from(event.title).length > 14 ? '…' : ''}
+                  </strong>
+                </>
+              );
+              return (
+                <div
+                  key={`${event.kind}:${event.id}`}
+                  className={`axis-point axis-point--${group.lane}`}
+                  style={{ left: `${(x / width) * 100}%` }}
+                >
+                  {group.events.length > 1 ? (
+                    <button
+                      type="button"
+                      className="axis-node axis-node--group"
+                      aria-controls={`${id}-group`}
+                      aria-expanded={expanded === index}
+                      aria-label={`${group.events.length} 个聚合节点，自 ${event.date}`}
+                      onFocus={() => setExpanded(index)}
+                      onClick={() => setExpanded(index)}
+                    >
+                      <span>{shortDate(event.date)}</span>
+                      <strong>+{group.events.length}</strong>
+                    </button>
+                  ) : (
+                    link(event, labels, 'axis-node')
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        )}
+        {model.events.length > 0 && (
+          <ol className={list ? 'axis-list' : 'axis-list axis-list--mobile'}>
+            {!list && (
+              <li className="axis-list__today">
+                <span className="axis-list__mark" aria-hidden="true" />
+                <strong>今天</strong>
+                <time dateTime={today}>{shortDate(today)}</time>
+              </li>
+            )}
+            {(list
+              ? model.events
+              : [
+                  ...model.events.filter(({ date }) => date >= today),
+                  ...model.events.filter(({ date }) => date < today),
+                ]
+            ).map((event) => (
+              <li
+                key={`${event.kind}:${event.id}`}
+                className={`axis-list__${event.kind}`}
+              >
+                <span className="axis-list__mark" aria-hidden="true" />
+                <time dateTime={event.date}>{shortDate(event.date)}</time>
+                {link(
+                  event,
+                  <>
+                    <span>{event.title}</span>
+                    <small>
+                      {kindNames[event.kind]}
+                      {event.date < today ? ' · 已逾期' : ''}
+                    </small>
+                  </>,
+                  'axis-list__source',
+                )}
+              </li>
+            ))}
+          </ol>
+        )}
+      </div>
+      {!list && selectedGroup && (
+        <div className="axis-group stack" id={`${id}-group`}>
+          <div className="section-bar">
+            <h3>{selectedGroup.events.length} 个相邻节点</h3>
+            <Button variant="text" onClick={() => setExpanded(undefined)}>
+              收起节点
+            </Button>
+          </div>
+          <ul className="axis-group__list">
+            {selectedGroup.events.map((event) => (
+              <li key={`${event.kind}:${event.id}`}>
+                <time dateTime={event.date}>{event.date}</time>
+                {link(event, event.title, 'axis-group__source')}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {model.events.length ? (
+        <div className="axis-legend small muted">
+          <span>
+            <i aria-hidden="true" className="axis-legend__goal" />
+            目标日期
+          </span>
+          <span>
+            <i aria-hidden="true" className="axis-legend__task" />
+            任务截止
+          </span>
+        </div>
+      ) : (
+        <p className="small muted">
+          这段时间内暂无节点。为任务添加截止日期，它会出现在这里。
+        </p>
+      )}
+      {goal && (
+        <Dialog title="目标记录" onClose={() => setSelectedGoal(undefined)}>
+          <div className="stack">
+            <h3>{goal.title}</h3>
+            <p>
+              目标日期 <time dateTime={goal.targetDate}>{goal.targetDate}</time>
+            </p>
+            {goal.description && <p className="prose">{goal.description}</p>}
+          </div>
+        </Dialog>
+      )}
+    </section>
+  );
+}

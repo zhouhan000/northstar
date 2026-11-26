@@ -1,4 +1,6 @@
 import { createHashRouter, Link, type RouteObject } from 'react-router-dom';
+import { OverviewPage } from '@/features/overview';
+import { TasksPage } from '@/features/tasks';
 import { SettingsPage } from '@/features/settings';
 import { RecoverPage } from '@/features/recover';
 import { AppShell } from '@/ui/layout/AppShell';
@@ -123,7 +125,12 @@ export function RouteFallback() {
 export function createAppRouter() {
   const modules: RouteObject[] = moduleLinks.map(({ path }, index) => ({
     path,
-    element: <Placeholder module={moduleContent[index]!} />,
+    element:
+      path === '/' ? (
+        <OverviewPage />
+      ) : (
+        <Placeholder module={moduleContent[index]!} />
+      ),
   }));
   const children: RouteObject[] = [
     ...modules,
@@ -145,7 +152,7 @@ export function createAppRouter() {
       path: '/review/:weekStart',
       element: <Placeholder module={moduleContent[5]} />,
     },
-    { path: '/tasks', element: <Placeholder module={moduleContent[6]} /> },
+    { path: '/tasks', element: <TasksPage /> },
     { path: '/settings', element: <SettingsPage /> },
     { path: '/recover', element: <RecoverPage /> },
     { path: '*', element: <NotFound /> },

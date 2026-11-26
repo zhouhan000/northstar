@@ -10,6 +10,8 @@ import '@/styles/base.css';
 import '@/styles/primitives.css';
 import '@/styles/shell.css';
 import '@/styles/settings.css';
+import '@/styles/tasks.css';
+import '@/styles/overview.css';
 
 const root = document.getElementById('root');
 

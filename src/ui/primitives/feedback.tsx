@@ -23,11 +23,13 @@ export function Toast({
   message,
   onDismiss,
   undo,
+  action,
   announce = true,
 }: {
   message: string;
   onDismiss: () => void;
   undo?: ReactNode;
+  action?: ReactNode;
   announce?: boolean;
 }) {
   useEffect(() => {
@@ -43,7 +45,7 @@ export function Toast({
           <span aria-hidden="true">{message}</span>
         )}
       </>
-      {undo}
+      {undo ?? action}
     </div>
   );
 }

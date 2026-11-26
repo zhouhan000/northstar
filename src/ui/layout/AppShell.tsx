@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link, Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useStore } from '@/store';
+import { TaskForm } from '@/features/tasks';
 import { Banner, Button, Dialog, LiveRegion } from '../primitives';
 import { useWorkspace } from '../workspace';
 import { BottomNav, Brand, NavRail, TopNav } from './navigation';
@@ -174,7 +175,7 @@ export function AppShell() {
               <dt>
                 <kbd>Q</kbd>
               </dt>
-              <dd>打开快速添加预览</dd>
+              <dd>打开添加任务</dd>
             </div>
             <div>
               <dt>
@@ -192,22 +193,7 @@ export function AppShell() {
         </Dialog>
       )}
       {overlay === 'quick' && phase === 'ready' && (
-        <Dialog title="快速添加" onClose={() => setOverlay(undefined)}>
-          <div className="stack">
-            <p className="prose">
-              任务表单将在阶段 3 开放。当前可以查看本地数据或编辑偏好。
-            </p>
-            <div>
-              <Link
-                to="/settings"
-                className="button button--secondary"
-                onClick={() => setOverlay(undefined)}
-              >
-                打开设置与数据
-              </Link>
-            </div>
-          </div>
-        </Dialog>
+        <TaskForm onClose={() => setOverlay(undefined)} />
       )}
     </div>
   );

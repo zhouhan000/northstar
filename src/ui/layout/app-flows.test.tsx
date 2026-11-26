@@ -144,8 +144,10 @@ it('AT-NAV and shortcuts: active route, skip link, Q, ? and no interference with
   await userEvent.click(screen.getByRole('link', { name: '跳到主要内容' }));
   expect(screen.getByRole('main')).toHaveFocus();
   fireEvent.keyDown(screen.getByRole('main'), { key: 'q' });
-  const quick = screen.getByRole('dialog', { name: '快速添加' });
-  expect(within(quick).getByText(/任务表单将在阶段 3/)).toBeVisible();
+  const quick = screen.getByRole('dialog', { name: '添加任务' });
+  expect(
+    within(quick).getByRole('textbox', { name: '任务标题' }),
+  ).toBeVisible();
   fireEvent(quick, new Event('cancel', { cancelable: true }));
   fireEvent.keyDown(screen.getByRole('main'), { key: '?' });
   const keyboard = screen.getByRole('dialog', { name: '键盘快捷键' });

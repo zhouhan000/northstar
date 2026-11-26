@@ -1,0 +1,349 @@
+import { useId, useState, type FormEvent } from 'react';
+import type { Task } from '@/domain/types';
+import { areaLabels, priorityLabels } from '@/domain/selectors/priority';
+import { saveTask, useStore } from '@/store';
+import {
+  Button,
+  DateInput,
+  Dialog,
+  Field,
+  Select,
+  Textarea,
+  TextInput,
+  Checkbox,
+} from '@/ui/primitives';
+import { useWorkspace } from '@/ui/workspace';
+
+export const statusLabels = {
+  todo: '待办',
+  doing: '进行中',
+  done: '已完成',
+  dropped: '已放弃',
+} as const;
+export function taskPath(id: string) {
+  return `/tasks?task=${encodeURIComponent(id)}`;
+}
+
+export function TaskForm({
+  task,
+  onClose,
+}: {
+  task?: Task;
+  onClose: () => void;
+}) {
+  const { store, notify } = useWorkspace();
+  const data = useStore(store, (state) => state.data);
+  const [project, setProject] = useState(task?.projectId ?? '');
+  const [milestone, setMilestone] = useState(task?.milestoneId ?? '');
+  const [dirty, setDirty] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const id = useId();
+  const titleId = `${id}-title`;
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const get = (key: string) => String(form.get(key) ?? '').trim();
+    const title = get('title');
+    const estimate = get('estimateMin');
+    const invalid: Record<string, string> = {};
+    if (!title) invalid.title = '请输入标题。';
+    if (
+      estimate &&
+      (!Number.isSafeInteger(Number(estimate)) || Number(estimate) < 1)
+    )
+      invalid.estimateMin = '请输入大于 0 的整数分钟。';
+    if (Object.keys(invalid).length) {
+      setErrors(invalid);
+      const field = event.currentTarget.elements.namedItem(
+        Object.keys(invalid)[0]!,
+      );
+      if (field instanceof HTMLElement) field.focus();
+      return;
+    }
+    const outcome = store.dispatch(
+      saveTask(
+        {
+          title,
+          notes: get('notes') || undefined,
+          status: (get('status') || 'todo') as Task['status'],
+          priority: Number(get('priority') || 2) as Task['priority'],
+          kind: (get('kind') || 'general') as Task['kind'],
+          dueDate: get('dueDate') || undefined,
+          estimateMin: estimate ? Number(estimate) : undefined,
+          area: (get('area') || undefined) as Task['area'],
+          goalId: get('goalId') || undefined,
+          courseId: get('courseId') || undefined,
+          projectId: project || undefined,
+          milestoneId: milestone || undefined,
+          skillIds: form.getAll('skillIds').map(String),
+        },
+        task?.id,
+      ),
+    );
+    if (outcome.kind !== 'ok') {
+      const issues = outcome.kind === 'invalid' ? outcome.issues : [];
+      setErrors(
+        Object.fromEntries([
+          [
+            'form',
+            issues.length
+              ? '请检查输入和关联记录。'
+              : '当前无法保存任务，请稍后重试。',
+          ],
+          ...issues.map(({ path, message }) => [
+            path.split('.').at(-1)!,
+            message,
+          ]),
+        ]),
+      );
+      return;
+    }
+    const added = task?.id ?? outcome.data.tasks.at(-1)?.id;
+    notify(
+      task ? '已更新任务。' : '已添加任务。',
+      added && !task ? <a href={`#${taskPath(added)}`}>查看</a> : undefined,
+    );
+    onClose();
+  }
+
+  const milestones = data.milestones.filter(
+    (item) => !project || item.projectId === project,
+  );
+  const entities = [
+    {
+      key: 'goalId',
+      label: '关联目标',
+      items: data.goals.map(({ id, title }) => ({ id, label: title })),
+    },
+    {
+      key: 'courseId',
+      label: '关联课程',
+      items: data.courses.map(({ id, name }) => ({ id, label: name })),
+    },
+  ] as const;
+
+  return (
+    <Dialog
+      title={task ? '编辑任务' : '添加任务'}
+      dirty={dirty}
+      submitFormId={id}
+      onClose={onClose}
+      footer={
+        <div className="actions">
+          <Button type="submit" form={id}>
+            {task ? '保存修改' : '添加任务'}
+          </Button>
+          <Button variant="secondary" onClick={onClose}>
+            取消
+          </Button>
+        </div>
+      }
+    >
+      <form
+        id={id}
+        className="stack"
+        noValidate
+        onSubmit={submit}
+        onChange={() => setDirty(true)}
+      >
+        <Field label="任务标题" error={errors.title}>
+          {(attrs) => (
+            <TextInput
+              {...attrs}
+              data-autofocus
+              data-field={titleId}
+              name="title"
+              defaultValue={task?.title}
+              required
+            />
+          )}
+        </Field>
+        <div className="field-pair">
+          <Field label="优先级">
+            {(attrs) => (
+              <Select
+                {...attrs}
+                name="priority"
+                defaultValue={task?.priority ?? 2}
+              >
+                {Object.entries(priorityLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label="截止日期" error={errors.dueDate}>
+            {(attrs) => (
+              <DateInput
+                {...attrs}
+                name="dueDate"
+                defaultValue={task?.dueDate}
+              />
+            )}
+          </Field>
+        </div>
+        <details className="task-details" open={task ? true : undefined}>
+          <summary>任务详情与关联</summary>
+          <div className="stack">
+            <Field label="备注">
+              {(attrs) => (
+                <Textarea {...attrs} name="notes" defaultValue={task?.notes} />
+              )}
+            </Field>
+            <div className="field-pair">
+              <Field label="预估分钟" error={errors.estimateMin}>
+                {(attrs) => (
+                  <TextInput
+                    {...attrs}
+                    type="number"
+                    min={1}
+                    step={1}
+                    name="estimateMin"
+                    defaultValue={task?.estimateMin}
+                  />
+                )}
+              </Field>
+              <Field label="状态">
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    name="status"
+                    defaultValue={task?.status ?? 'todo'}
+                  >
+                    {Object.entries(statusLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field label="领域">
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    name="area"
+                    defaultValue={task?.area ?? ''}
+                  >
+                    <option value="">按关联判断</option>
+                    {Object.entries(areaLabels).map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field label="任务类型">
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    name="kind"
+                    defaultValue={task?.kind ?? 'general'}
+                  >
+                    <option value="general">普通任务</option>
+                    <option value="review">复习任务</option>
+                  </Select>
+                )}
+              </Field>
+              {entities.map(({ key, label, items }) => (
+                <Field key={key} label={label} error={errors[key]}>
+                  {(attrs) => (
+                    <Select
+                      {...attrs}
+                      name={key}
+                      defaultValue={task?.[key] ?? ''}
+                    >
+                      <option value="">
+                        {items.length ? '不关联' : '暂无可关联记录'}
+                      </option>
+                      {items.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.label}
+                        </option>
+                      ))}
+                    </Select>
+                  )}
+                </Field>
+              ))}
+              <Field label="关联项目" error={errors.projectId}>
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    name="projectId"
+                    value={project}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setProject(value);
+                      if (
+                        value &&
+                        data.milestones.find((item) => item.id === milestone)
+                          ?.projectId !== value
+                      )
+                        setMilestone('');
+                    }}
+                  >
+                    <option value="">
+                      {data.projects.length ? '不关联' : '暂无项目'}
+                    </option>
+                    {data.projects.map(({ id, name }) => (
+                      <option key={id} value={id}>
+                        {name}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+              <Field label="关联里程碑" error={errors.milestoneId}>
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    name="milestoneId"
+                    value={milestone}
+                    onChange={(event) => setMilestone(event.target.value)}
+                  >
+                    <option value="">
+                      {milestones.length ? '不关联' : '暂无里程碑'}
+                    </option>
+                    {milestones.map(({ id, title }) => (
+                      <option key={id} value={id}>
+                        {title}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            </div>
+            <fieldset className="form-group">
+              <legend>关联技能</legend>
+              {data.skills.length ? (
+                <div className="skill-options">
+                  {data.skills.map(({ id, name }) => (
+                    <Checkbox
+                      key={id}
+                      name="skillIds"
+                      value={id}
+                      defaultChecked={task?.skillIds.includes(id)}
+                    >
+                      {name}
+                    </Checkbox>
+                  ))}
+                </div>
+              ) : (
+                <p className="small muted">暂无可关联技能。</p>
+              )}
+            </fieldset>
+          </div>
+        </details>
+        {errors.form && (
+          <p role="alert" className="error-text">
+            {errors.form}
+          </p>
+        )}
+      </form>
+    </Dialog>
+  );
+}

@@ -6,3 +6,4 @@ export {
   removeEntity,
   updateSettings,
 } from './commands/index.ts';
+export { completeTask, saveTask, setTaskStatus } from './commands/tasks.ts';
