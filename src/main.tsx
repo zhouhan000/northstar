@@ -1,6 +1,15 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '@/App';
+import { createAppRouter } from '@/routes';
+import { createStore } from '@/store';
+import { version } from '../package.json';
+import '@/styles/tokens.css';
+import '@/styles/fonts.css';
+import '@/styles/base.css';
+import '@/styles/primitives.css';
+import '@/styles/shell.css';
+import '@/styles/settings.css';
 
 const root = document.getElementById('root');
 
@@ -10,6 +19,9 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <App
+      store={createStore({ appVersion: version })}
+      router={createAppRouter()}
+    />
   </StrictMode>,
 );

@@ -1,0 +1,85 @@
+:root {
+  color-scheme: light;
+  --paper: #f1ede3;
+  --paper-raised: #fbf9f4;
+  --paper-sunken: #e7e1d3;
+  --ink: #262a28;
+  --ink-muted: #5a5f5b;
+  --rule: #cfc8b8;
+  --edge: #7d776a;
+  --forest: #1d4a38;
+  --forest-hover: #163a2c;
+  --forest-tint: #d6e2d8;
+  --brick: #9c3524;
+  --brick-tint: #ebd3cc;
+  --ochre: #7a5712;
+  --ochre-tint: #e3c16f;
+  --scrim: rgba(38, 42, 40, 0.48);
+
+  --font-editorial:
+    'Newsreader Variable', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC',
+    serif;
+  --font-ui:
+    'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --t-numeral: clamp(56px, 8vw, 96px);
+  --t-h1: 32px;
+  --t-h2: 22px;
+  --t-h3: 17px;
+  --t-body: 16px;
+  --t-small: 14px;
+  --t-caption: 13px;
+  --lh-numeral: 1;
+  --lh-h1: 40px;
+  --lh-h2: 30px;
+  --lh-h3: 26px;
+  --lh-body: 1.7;
+  --lh-latin: 1.5;
+  --lh-small: 22px;
+  --lh-caption: 18px;
+  --text-measure: 38ic;
+
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+  --s-9: 96px;
+  --r-0: 0;
+  --r-1: 2px;
+  --r-2: 8px;
+  --line: 1px;
+  --strong-line: 2px;
+  --touch: 44px;
+  --mark: 22px;
+  --ledger-row: 56px;
+  --rail-width: 216px;
+  --content-width: 1240px;
+  --dialog-width: 600px;
+  --nav-height: 64px;
+  --motion-check: 140ms;
+  --motion-overlay: 160ms;
+  --motion-axis: 700ms;
+  --motion-axis-stagger: 40ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (width < 640px) {
+  :root {
+    --t-h1: 28px;
+    --lh-h1: 36px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-check: 1ms;
+    --motion-overlay: 1ms;
+    --motion-axis: 1ms;
+    --motion-axis-stagger: 0ms;
+  }
+}
