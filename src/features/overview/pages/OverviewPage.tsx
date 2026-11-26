@@ -105,8 +105,18 @@ export function OverviewPage() {
     <>
       <PageHeader
         title="Overview"
+        titleLanguage="en"
         summary={`${today} · ${weekday.format(new Date(`${today}T12:00:00Z`))}`}
-        action={<Button onClick={() => setForm(true)}>添加任务</Button>}
+        action={
+          current && (
+            <Button
+              className="overview-add--wide"
+              onClick={() => setForm(true)}
+            >
+              添加任务
+            </Button>
+          )
+        }
       />
       {model.demo && (
         <Banner
@@ -125,7 +135,7 @@ export function OverviewPage() {
             </Button>
           }
         >
-          标注为演示的记录用于预览。清除前会备份当前数据。
+          清除演示记录前会备份当前数据，并保留个人记录。
         </Banner>
       )}
       <div className="overview-front">
@@ -135,7 +145,11 @@ export function OverviewPage() {
         >
           <h2 id="focus-heading">今日焦点</h2>
           {!current ? (
-            <EmptyState>还没有待办任务。添加一条，今天从这里开始。</EmptyState>
+            <EmptyState
+              action={<Button onClick={() => setForm(true)}>添加任务</Button>}
+            >
+              还没有待办任务。添加一条，今天从这里开始。
+            </EmptyState>
           ) : (
             <>
               <div className="focus-task">
@@ -144,6 +158,7 @@ export function OverviewPage() {
                   {current.task.dueDate
                     ? ` · ${current.task.dueDate} 截止`
                     : ''}
+                  {current.task.status === 'doing' ? ' · 进行中' : ''}
                 </p>
                 <h3 className="focus-title">
                   <Link to={taskPath(current.task.id)}>
@@ -290,7 +305,9 @@ export function OverviewPage() {
                   </li>
                 ))}
               </ol>
-              <Link to="/tasks?week=1">查看本周任务</Link>
+              <Link className="week-source" to="/tasks?week=1">
+                查看本周任务
+              </Link>
             </>
           ) : (
             <p className="muted">本周尚无任务。</p>

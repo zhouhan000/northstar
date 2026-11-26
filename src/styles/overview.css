@@ -11,18 +11,25 @@
 .focus-candidates {
   padding-inline-start: var(--s-5);
   border-inline-start: var(--line) solid var(--rule);
+  gap: var(--s-2);
 }
 .focus-title {
   font: 600 var(--t-h1)/var(--lh-h1) var(--font-editorial);
   margin-block-start: var(--s-1);
 }
 .focus-title a {
+  display: inline-grid;
+  align-content: center;
+  min-block-size: var(--touch);
   color: var(--ink);
-  text-decoration: none;
-}
-.focus-title a:hover {
   text-decoration: underline;
   text-decoration-thickness: var(--line);
+  text-decoration-color: var(--edge);
+  text-underline-offset: var(--s-1);
+  overflow-wrap: anywhere;
+}
+.focus-title a:hover {
+  text-decoration-color: var(--forest);
 }
 .focus-explanation {
   display: grid;
@@ -37,19 +44,24 @@
   padding: 0;
   border-block-start: var(--line) solid var(--rule);
 }
-.candidate-ledger li {
-  padding: var(--s-2) 0;
+.candidate-ledger > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0 var(--s-3);
+  padding: var(--s-1) 0;
   border-block-end: var(--line) solid var(--rule);
 }
 .candidate-main {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: var(--s-3);
 }
 .candidate-main a,
 .focus-candidates .section-bar > a,
 .ledger-link,
+.week-source,
 .setup-list a {
   display: inline-flex;
   align-items: center;
@@ -61,6 +73,12 @@
 }
 .candidate-ledger .task-details > summary {
   font-size: var(--t-small);
+}
+.candidate-ledger .task-details[open] {
+  grid-column: 1/-1;
+}
+.week-source {
+  justify-self: start;
 }
 .north-axis {
   min-inline-size: 0;
@@ -169,7 +187,7 @@
 .axis-point {
   position: absolute;
   translate: -50% 0;
-  inline-size: 100px;
+  inline-size: var(--axis-label-width);
 }
 .axis-point--0 {
   inset-block-start: var(--s-1);
@@ -184,7 +202,7 @@
   inline-size: 100%;
   min-block-size: var(--touch);
   padding: var(--s-1) var(--s-2);
-  border: var(--line) solid var(--rule);
+  border: var(--line) solid var(--edge);
   background: var(--paper-raised);
   color: var(--ink);
   text-align: start;
@@ -199,6 +217,7 @@
 }
 .axis-node span {
   color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
 }
 .axis-node--group strong {
   color: var(--forest);
@@ -207,6 +226,28 @@
 .axis-node[aria-expanded='true'] {
   border-color: var(--forest);
   background: var(--forest-tint);
+}
+.axis-node__full {
+  display: none;
+  position: absolute;
+  z-index: 2;
+  inset-inline-start: 0;
+  inset-block-end: calc(100% + var(--s-1));
+  inline-size: max-content;
+  max-inline-size: min(16rem, 24vw);
+  padding: var(--s-2) var(--s-3);
+  background: var(--ink);
+  color: var(--paper);
+  font-size: var(--t-small);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.axis-point--right .axis-node__full {
+  inset-inline-start: auto;
+  inset-inline-end: 0;
+}
+.axis-node:is(:hover, :focus-visible) + .axis-node__full {
+  display: block;
 }
 .axis-legend {
   display: flex;
@@ -234,9 +275,6 @@
   list-style: none;
   padding: 0;
 }
-.axis-list--mobile {
-  display: none;
-}
 .axis-list li,
 .axis-group__list li {
   display: grid;
@@ -248,6 +286,7 @@
 }
 .axis-list li time {
   font-size: var(--t-small);
+  font-variant-numeric: tabular-nums;
 }
 .axis-list__source,
 .axis-group__source {
@@ -284,6 +323,24 @@
 .axis-list__today .axis-list__mark {
   background: var(--forest);
   border-color: var(--forest);
+  clip-path: polygon(
+    50% 0,
+    100% 43%,
+    64% 43%,
+    64% 100%,
+    36% 100%,
+    36% 43%,
+    0 43%
+  );
+  block-size: var(--s-4);
+}
+.axis-list .axis-list__past {
+  display: flex;
+  min-block-size: var(--s-7);
+  align-items: end;
+  color: var(--brick);
+  border: 0;
+  font-size: var(--t-small);
 }
 .axis-group {
   border-block: var(--line) solid var(--rule);
@@ -339,7 +396,7 @@
   padding-block: var(--s-1);
   border-block-end: var(--line) solid var(--rule);
 }
-@media (width<640px) {
+@media (width < 1024px) {
   .overview-front {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s-5);
@@ -347,6 +404,14 @@
   .focus-candidates {
     padding-inline: 0;
     border-inline: 0;
+  }
+}
+@media (width < 640px) {
+  .overview-add--wide {
+    display: none;
+  }
+  .candidate-ledger > li {
+    gap: 0 var(--s-2);
   }
   .axis-measure {
     margin-inline: 0;
@@ -356,10 +421,19 @@
     display: none;
   }
   .axis-list--mobile {
-    display: block;
-    border-inline-start: var(--line) solid var(--edge);
+    position: relative;
     margin-inline-start: var(--s-1);
     padding-inline-start: var(--s-2);
+  }
+  .axis-list--mobile::before {
+    content: '';
+    position: absolute;
+    inset: var(--s-5) auto var(--s-5) 0;
+    border-inline-start: var(--line) solid var(--edge);
+    transform-origin: top;
+  }
+  .axis-list--draw::before {
+    animation: axis-spine var(--motion-axis) var(--motion-ease) both;
   }
   .axis-list__source {
     display: grid;
@@ -371,5 +445,19 @@
   }
   .axis-controls {
     max-inline-size: 100%;
+  }
+}
+@keyframes axis-spine {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .axis-board--draw :is(.axis-line, .axis-rod),
+  .axis-list--draw::before {
+    animation-name: none;
   }
 }

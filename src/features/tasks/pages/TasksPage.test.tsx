@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -10,7 +11,13 @@ import { expect, test } from 'vitest';
 import App from '@/App';
 import { createAppRouter } from '@/routes';
 import { createMemoryAdapter, currentEnvelope } from '@/data/storage';
-import { createStore, removeEntity, completeTask, saveTask } from '@/store';
+import {
+  createStore,
+  removeEntity,
+  completeTask,
+  saveTask,
+  updateEntity,
+} from '@/store';
 import { fixedWeek } from '@/test/fixtures';
 
 async function renderTasks(path = '/tasks') {
@@ -105,10 +112,40 @@ test('task ledger filters, edits an existing skill and preserves refresh data', 
       dueDate: '2026-12-08',
       skillIds: ['S1'],
     });
-    expect(store.dispatch(removeEntity('projects', 'P1')).kind).toBe('ok');
+    act(() => {
+      expect(store.dispatch(removeEntity('projects', 'P1')).kind).toBe('ok');
+    });
     await waitFor(() =>
       expect(screen.getAllByText(/未关联项目/).length).toBeGreaterThan(0),
     );
+    const detached = screen
+      .getByRole('heading', { name: '核对路由' })
+      .closest('li')!;
+    await userEvent.click(
+      within(detached).getByRole('button', { name: '编辑' }),
+    );
+    const edited = screen.getByRole('dialog', { name: '编辑任务' });
+    fireEvent.change(
+      within(edited).getByRole('textbox', { name: '任务标题' }),
+      {
+        target: { value: '项目解除后仍可编辑' },
+      },
+    );
+    await userEvent.click(
+      within(edited).getByRole('button', { name: '保存修改' }),
+    );
+    expect(
+      store.getState().data.tasks.find(({ id }) => id === 'T3')?.projectId,
+    ).toBeNull();
+    act(() => {
+      expect(store.undo().kind).toBe('ok');
+    });
+    expect(
+      store.getState().data.tasks.find(({ id }) => id === 'T3'),
+    ).toMatchObject({
+      title: '项目解除后仍可编辑',
+      projectId: 'P1',
+    });
   } finally {
     dispose();
   }
@@ -169,16 +206,97 @@ test('task commands preserve original completion time across edits and clear on 
   try {
     await screen.findByRole('heading', { name: '全部任务', level: 1 });
     const task = store.getState().data.tasks.find(({ id }) => id === 'T5')!;
-    expect(
-      store.dispatch(saveTask({ ...task, title: '扩展笔记' }, task.id)).kind,
-    ).toBe('ok');
+    act(() => {
+      expect(
+        store.dispatch(saveTask({ ...task, title: '扩展笔记' }, task.id)).kind,
+      ).toBe('ok');
+    });
     expect(
       store.getState().data.tasks.find(({ id }) => id === 'T5')?.completedAt,
     ).toBe(task.completedAt);
-    expect(store.dispatch(completeTask(task.id, false)).kind).toBe('ok');
+    act(() => {
+      expect(store.dispatch(completeTask(task.id, false)).kind).toBe('ok');
+    });
     expect(
       store.getState().data.tasks.find(({ id }) => id === 'T5')?.completedAt,
     ).toBeUndefined();
+    act(() => {
+      expect(
+        store.dispatch(
+          updateEntity('tasks', task.id, {
+            completedAt: '2026-11-21T05:00:00Z',
+          }),
+        ).kind,
+      ).toBe('ok');
+      expect(store.dispatch(completeTask(task.id)).kind).toBe('ok');
+    });
+    expect(
+      store.getState().data.tasks.find(({ id }) => id === task.id)?.completedAt,
+    ).toBe('2026-12-02T04:00:00.000Z');
+  } finally {
+    dispose();
+  }
+});
+
+test('a source route shows the new task through a conflicting prior filter and retains undo through another save', async () => {
+  const { dispose } = await renderTasks();
+  try {
+    await screen.findByRole('heading', { name: '全部任务', level: 1 });
+    await userEvent.selectOptions(screen.getByLabelText('状态'), 'done');
+    const row = screen
+      .getByRole('heading', { name: '完成笔记' })
+      .closest('li')!;
+    await userEvent.click(within(row).getByRole('button', { name: '删除' }));
+    fireEvent.keyDown(document.body, { key: 'q' });
+    const dialog = screen.getByRole('dialog', { name: '添加任务' });
+    const title = within(dialog).getByRole('textbox', { name: '任务标题' });
+    fireEvent.change(title, { target: { value: '下一项待办' } });
+    fireEvent.keyDown(title, { key: 'Enter', metaKey: true });
+    expect(screen.getByRole('button', { name: '撤销' })).toBeVisible();
+    await userEvent.click(await screen.findByRole('link', { name: '查看' }));
+    expect(
+      await screen.findByRole('heading', { name: '下一项待办' }),
+    ).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: '撤销' }));
+    expect(
+      screen.queryByRole('button', { name: '撤销' }),
+    ).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: '查看全部任务' }));
+    expect(screen.getByRole('heading', { name: '完成笔记' })).toBeVisible();
+  } finally {
+    dispose();
+  }
+});
+
+test('dirty footer cancellation protects the draft and first status completion opens the optional time form', async () => {
+  const { store, dispose } = await renderTasks();
+  try {
+    const row = (
+      await screen.findByRole('heading', { name: '整理资料' })
+    ).closest('li')!;
+    const edit = within(row).getByRole('button', { name: '编辑' });
+    await userEvent.click(edit);
+    const dialog = screen.getByRole('dialog', { name: '编辑任务' });
+    await userEvent.click(within(dialog).getByText('任务详情与关联'));
+    await userEvent.selectOptions(
+      within(dialog).getByLabelText('状态'),
+      'done',
+    );
+    await userEvent.click(within(dialog).getByRole('button', { name: '取消' }));
+    expect(within(dialog).getByText('放弃未提交的修改？')).toBeVisible();
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '继续编辑' }),
+    );
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '保存修改' }),
+    );
+    const time = screen.getByRole('dialog', { name: '记录用时' });
+    expect(within(time).getByText(/已完成任务/)).toBeVisible();
+    await userEvent.click(within(time).getByRole('button', { name: '跳过' }));
+    expect(
+      store.getState().data.tasks.find(({ id }) => id === 'T6')?.completedAt,
+    ).toBe('2026-12-02T04:00:00.000Z');
+    expect(edit).toHaveFocus();
   } finally {
     dispose();
   }

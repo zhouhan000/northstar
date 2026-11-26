@@ -89,7 +89,7 @@ export function TasksPage() {
   const associationId = associationIdParts.join(':');
   const tasks = data.tasks
     .filter((task) => {
-      if (source && task.id !== source) return false;
+      if (source) return task.id === source;
       if (weekly && !week.taskIds.includes(task.id)) return false;
       if (filters.status && task.status !== filters.status) return false;
       if (filters.area && taskArea(task, data) !== filters.area) return false;
@@ -135,7 +135,6 @@ export function TasksPage() {
 
   const update = (key: Filter, value: string) => {
     setFilters((previous) => ({ ...previous, [key]: value }));
-    if (source) setParams(weekly ? { week: '1' } : {});
   };
   const clear = () => {
     setFilters(defaults);
@@ -178,29 +177,31 @@ export function TasksPage() {
             {tasks.length} 条记录
           </p>
         </div>
-        <div className="task-filters">
-          {filterFields.map(([key, label, empty, options]) => (
-            <Field key={key} label={label}>
-              {(attrs) => (
-                <Select
-                  {...attrs}
-                  value={filters[key]}
-                  onChange={(event) => update(key, event.target.value)}
-                >
-                  {empty && <option value="">{empty}</option>}
-                  {options.map(([value, label]) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          ))}
-        </div>
+        {!source && (
+          <div className="task-filters">
+            {filterFields.map(([key, label, empty, options]) => (
+              <Field key={key} label={label}>
+                {(attrs) => (
+                  <Select
+                    {...attrs}
+                    value={filters[key]}
+                    onChange={(event) => update(key, event.target.value)}
+                  >
+                    {empty && <option value="">{empty}</option>}
+                    {options.map(([value, label]) => (
+                      <option key={value} value={value}>
+                        {label}
+                      </option>
+                    ))}
+                  </Select>
+                )}
+              </Field>
+            ))}
+          </div>
+        )}
         {(weekly || source) && (
           <div>
-            <Button variant="text" onClick={clear}>
+            <Button variant="text" onClick={() => setParams({})}>
               查看全部任务
             </Button>
           </div>
@@ -208,16 +209,18 @@ export function TasksPage() {
         {tasks.length === 0 ? (
           <EmptyState
             action={
-              data.tasks.length ? (
+              !source && data.tasks.length ? (
                 <Button variant="secondary" onClick={clear}>
                   清除筛选
                 </Button>
               ) : undefined
             }
           >
-            {data.tasks.length
-              ? '没有符合筛选条件的任务。'
-              : '还没有任务。添加一条，安排接下来的行动。'}
+            {source
+              ? '这条来源任务已不存在。'
+              : data.tasks.length
+                ? '没有符合筛选条件的任务。'
+                : '还没有任务。添加一条，安排接下来的行动。'}
           </EmptyState>
         ) : (
           <ul className="task-ledger">

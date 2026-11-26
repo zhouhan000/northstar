@@ -3,8 +3,7 @@ import type { AppData } from '../types.ts';
 
 export function getNextExam(courses: AppData['courses'], today: string) {
   const coursesWithDates = courses.filter(
-    (course) =>
-      course.status === 'active' && course.examDate && course.examDate >= today,
+    (course) => course.examDate && course.examDate >= today,
   );
   const course = coursesWithDates.sort(
     (a, b) =>

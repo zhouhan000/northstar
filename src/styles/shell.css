@@ -216,6 +216,8 @@
   .top-nav {
     display: flex;
     overflow-x: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--edge) var(--paper-sunken);
     padding-inline: var(--s-5);
     gap: var(--s-2);
   }
@@ -280,7 +282,7 @@
   .mobile-dock__actions {
     display: flex;
     justify-content: flex-end;
-    padding: var(--s-2) var(--s-4);
+    padding: var(--s-1) var(--s-4);
   }
   .bottom-nav {
     display: grid;

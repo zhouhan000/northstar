@@ -13,6 +13,7 @@ import {
   Checkbox,
 } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
+import { TimeForm } from './TimeForm';
 
 export const statusLabels = {
   todo: '待办',
@@ -37,8 +38,8 @@ export function TaskForm({
   const [milestone, setMilestone] = useState(task?.milestoneId ?? '');
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [completed, setCompleted] = useState<Task>();
   const id = useId();
-  const titleId = `${id}-title`;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -46,11 +47,17 @@ export function TaskForm({
     const get = (key: string) => String(form.get(key) ?? '').trim();
     const title = get('title');
     const estimate = get('estimateMin');
+    const estimateField = event.currentTarget.elements.namedItem('estimateMin');
     const invalid: Record<string, string> = {};
     if (!title) invalid.title = '请输入标题。';
+    const dateField = event.currentTarget.elements.namedItem('dueDate');
+    if (dateField instanceof HTMLInputElement && dateField.validity.badInput)
+      invalid.dueDate = '请输入有效的日历日期。';
     if (
-      estimate &&
-      (!Number.isSafeInteger(Number(estimate)) || Number(estimate) < 1)
+      (estimateField instanceof HTMLInputElement &&
+        estimateField.validity.badInput) ||
+      (estimate &&
+        (!Number.isSafeInteger(Number(estimate)) || Number(estimate) < 1))
     )
       invalid.estimateMin = '请输入大于 0 的整数分钟。';
     if (Object.keys(invalid).length) {
@@ -72,10 +79,12 @@ export function TaskForm({
           dueDate: get('dueDate') || undefined,
           estimateMin: estimate ? Number(estimate) : undefined,
           area: (get('area') || undefined) as Task['area'],
-          goalId: get('goalId') || undefined,
-          courseId: get('courseId') || undefined,
-          projectId: project || undefined,
-          milestoneId: milestone || undefined,
+          goalId: get('goalId') || (task?.goalId === null ? null : undefined),
+          courseId:
+            get('courseId') || (task?.courseId === null ? null : undefined),
+          projectId: project || (task?.projectId ? null : task?.projectId),
+          milestoneId:
+            milestone || (task?.milestoneId === null ? null : undefined),
           skillIds: form.getAll('skillIds').map(String),
         },
         task?.id,
@@ -100,11 +109,18 @@ export function TaskForm({
       return;
     }
     const added = task?.id ?? outcome.data.tasks.at(-1)?.id;
-    notify(
-      task ? '已更新任务。' : '已添加任务。',
-      added && !task ? <a href={`#${taskPath(added)}`}>查看</a> : undefined,
-    );
-    onClose();
+    const saved = outcome.data.tasks.find(({ id }) => id === added);
+    const justCompleted = saved?.status === 'done' && task?.status !== 'done';
+    if (justCompleted) {
+      notify('已完成任务。');
+      setCompleted(saved);
+    } else {
+      notify(
+        task ? '已更新任务。' : '已添加任务。',
+        added && !task ? <a href={`#${taskPath(added)}`}>查看</a> : undefined,
+      );
+      onClose();
+    }
   }
 
   const milestones = data.milestones.filter(
@@ -123,22 +139,24 @@ export function TaskForm({
     },
   ] as const;
 
+  if (completed) return <TimeForm task={completed} onClose={onClose} />;
+
   return (
     <Dialog
       title={task ? '编辑任务' : '添加任务'}
       dirty={dirty}
       submitFormId={id}
       onClose={onClose}
-      footer={
+      footer={(requestClose) => (
         <div className="actions">
           <Button type="submit" form={id}>
             {task ? '保存修改' : '添加任务'}
           </Button>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="secondary" onClick={requestClose}>
             取消
           </Button>
         </div>
-      }
+      )}
     >
       <form
         id={id}
@@ -147,12 +165,11 @@ export function TaskForm({
         onSubmit={submit}
         onChange={() => setDirty(true)}
       >
-        <Field label="任务标题" error={errors.title}>
+        <Field label="任务标题" error={errors.title} announceError>
           {(attrs) => (
             <TextInput
               {...attrs}
               data-autofocus
-              data-field={titleId}
               name="title"
               defaultValue={task?.title}
               required

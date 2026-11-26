@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type CSSProperties,
+  type KeyboardEvent,
 } from 'react';
 import { Link } from 'react-router-dom';
 import { claimAxisAnimation } from '@/data/storage/axisSession';
@@ -30,6 +31,7 @@ const kindNames = {
   interview: '面试',
 };
 const shortDate = (date: string) => date.slice(5).replace('-', '/');
+const compactQuery = '(width < 640px)';
 
 function eventLabel(event: AxisEvent) {
   return `${event.date} ${kindNames[event.kind]}：${event.title}`;
@@ -49,9 +51,17 @@ export function NorthAxis({
   const [range, setRange] = useState<Range>('30');
   const [list, setList] = useState(false);
   const [expanded, setExpanded] = useState<number>();
+  const [compact, setCompact] = useState(
+    () =>
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia(compactQuery).matches,
+  );
   const [selectedGoal, setSelectedGoal] = useState<string>();
   const [width, setWidth] = useState(1000);
   const widthProbe = useRef<HTMLDivElement>(null);
+  const groupPanel = useRef<HTMLDivElement>(null);
+  const groupOpener = useRef<HTMLButtonElement>(null);
+  const returning = useRef(false);
   const [drawing, setDrawing] = useState(false);
   const id = useId();
   const targetDays = target?.targetDate
@@ -68,6 +78,20 @@ export function NorthAxis({
   const selectedGroup =
     expanded === undefined ? undefined : model.groups[expanded];
 
+  const showList = list || compact;
+  const futureEvents = model.events.filter(({ date }) => date >= today);
+  const overdueEvents = model.events.filter(({ date }) => date < today);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(compactQuery);
+    function update() {
+      setCompact(query.matches);
+      setExpanded(undefined);
+    }
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
+  }, []);
   useLayoutEffect(() => {
     const node = widthProbe.current;
     if (!node) return;
@@ -81,7 +105,7 @@ export function NorthAxis({
         : new ResizeObserver(measure);
     observer?.observe(node);
     return () => observer?.disconnect();
-  }, [list]);
+  }, [showList]);
   useEffect(() => {
     if (claimAxisAnimation()) setDrawing(true);
   }, []);
@@ -95,6 +119,7 @@ export function NorthAxis({
     event: AxisEvent,
     children: React.ReactNode,
     className?: string,
+    onKeyDown?: (event: KeyboardEvent) => void,
   ) {
     return event.kind === 'task' ? (
       <Link
@@ -102,6 +127,7 @@ export function NorthAxis({
         to={taskPath(event.id)}
         aria-label={eventLabel(event)}
         title={event.title}
+        onKeyDown={onKeyDown}
       >
         {children}
       </Link>
@@ -111,10 +137,41 @@ export function NorthAxis({
         className={className}
         aria-label={eventLabel(event)}
         title={event.title}
+        onKeyDown={onKeyDown}
         onClick={() => setSelectedGoal(event.id)}
       >
         {children}
       </button>
+    );
+  }
+
+  function closeGroup() {
+    setExpanded(undefined);
+    returning.current = true;
+    groupOpener.current?.focus();
+    returning.current = false;
+  }
+
+  function listRow(event: AxisEvent) {
+    return (
+      <li
+        key={`${event.kind}:${event.id}`}
+        className={`axis-list__${event.kind}`}
+      >
+        <span className="axis-list__mark" aria-hidden="true" />
+        <time dateTime={event.date}>{shortDate(event.date)}</time>
+        {link(
+          event,
+          <>
+            <span>{event.title}</span>
+            <small>
+              {kindNames[event.kind]}
+              {event.date < today ? ' · 已逾期' : ''}
+            </small>
+          </>,
+          'axis-list__source',
+        )}
+      </li>
     );
   }
 
@@ -138,16 +195,18 @@ export function NorthAxis({
               setExpanded(undefined);
             }}
           />
-          <Button
-            variant="text"
-            aria-pressed={list}
-            onClick={() => {
-              setList(!list);
-              setExpanded(undefined);
-            }}
-          >
-            {list ? '返回时间轴' : '以列表查看'}
-          </Button>
+          {!compact && (
+            <Button
+              variant="text"
+              aria-pressed={list}
+              onClick={() => {
+                setList(!list);
+                setExpanded(undefined);
+              }}
+            >
+              {list ? '返回时间轴' : '以列表查看'}
+            </Button>
+          )}
         </div>
       </div>
       <div className="axis-context">
@@ -167,10 +226,13 @@ export function NorthAxis({
         )}
       </div>
       <div ref={widthProbe} className="axis-measure">
-        {!list && (
+        {!showList && (
           <div
             className={`axis-board ${drawing ? 'axis-board--draw' : ''}`}
             aria-label="北轴横向时间线"
+            style={
+              { '--axis-label-width': `${model.labelWidth}px` } as CSSProperties
+            }
           >
             <svg
               className="axis-graphic"
@@ -191,30 +253,33 @@ export function NorthAxis({
                   />
                 </pattern>
               </defs>
-              <rect
-                x="0"
-                y="76"
-                width={model.todayX}
-                height="16"
-                fill={`url(#${id}-past)`}
-              />
+              {model.events.length > 0 && (
+                <rect
+                  x="0"
+                  y="76"
+                  width={model.todayX}
+                  height="16"
+                  fill={`url(#${id}-past)`}
+                />
+              )}
               <line x1="0" x2={width} y1="92" y2="92" className="axis-line" />
-              {model.ticks.map(({ date, x, kind }) => (
-                <g key={date}>
-                  <line
-                    x1={x}
-                    x2={x}
-                    y1="92"
-                    y2={kind === 'month' ? 106 : 99}
-                    className="axis-tick"
-                  />
-                  {kind === 'month' && x < width - 17 && (
-                    <text x={x + 3} y="120" className="axis-month">
-                      {Number(date.slice(5, 7))} 月
-                    </text>
-                  )}
-                </g>
-              ))}
+              {model.events.length > 0 &&
+                model.ticks.map(({ date, x, kind }) => (
+                  <g key={date}>
+                    <line
+                      x1={x}
+                      x2={x}
+                      y1="92"
+                      y2={kind === 'month' ? 106 : 99}
+                      className="axis-tick"
+                    />
+                    {kind === 'month' && x < width - 17 && (
+                      <text x={x + 3} y="120" className="axis-month">
+                        {Number(date.slice(5, 7))} 月
+                      </text>
+                    )}
+                  </g>
+                ))}
               <path
                 d={`M${model.todayX} 65 l-4 7 h8 Z M${model.todayX} 72 v26`}
                 className="axis-origin"
@@ -232,11 +297,8 @@ export function NorthAxis({
                       } as CSSProperties
                     }
                   >
-                    <line
-                      x1={group.x}
-                      x2={group.x}
-                      y1="92"
-                      y2={y}
+                    <path
+                      d={`M${group.x} 92 V${group.lane === 0 ? 75 : 116} L${group.labelX} ${y}`}
                       className="axis-stem"
                     />
                     {group.events.length > 1 ? (
@@ -266,97 +328,120 @@ export function NorthAxis({
             </svg>
             {model.groups.map((group, index) => {
               const event = group.events[0]!;
-              const x = Math.max(50, Math.min(width - 50, group.x));
+              const short = Array.from(event.title);
               const labels = (
                 <>
                   <span>{shortDate(event.date)}</span>
                   <strong>
-                    {Array.from(event.title).slice(0, 14).join('')}
-                    {Array.from(event.title).length > 14 ? '…' : ''}
+                    {short.slice(0, 14).join('')}
+                    {short.length > 14 ? '…' : ''}
                   </strong>
                 </>
               );
               return (
                 <div
                   key={`${event.kind}:${event.id}`}
-                  className={`axis-point axis-point--${group.lane}`}
-                  style={{ left: `${(x / width) * 100}%` }}
+                  className={`axis-point axis-point--${group.lane}${group.labelX > width * 0.75 ? ' axis-point--right' : ''}`}
+                  style={{ left: `${(group.labelX / width) * 100}%` }}
                 >
                   {group.events.length > 1 ? (
                     <button
                       type="button"
                       className="axis-node axis-node--group"
-                      aria-controls={`${id}-group`}
+                      aria-controls={
+                        expanded === index ? `${id}-group` : undefined
+                      }
                       aria-expanded={expanded === index}
                       aria-label={`${group.events.length} 个聚合节点，自 ${event.date}`}
-                      onFocus={() => setExpanded(index)}
-                      onClick={() => setExpanded(index)}
+                      onFocus={(event) => {
+                        if (returning.current) return;
+                        groupOpener.current = event.currentTarget;
+                        setExpanded(index);
+                      }}
+                      onClick={(event) => {
+                        groupOpener.current = event.currentTarget;
+                        setExpanded(index);
+                      }}
+                      onKeyDown={(event) => {
+                        if (expanded !== index) return;
+                        if (event.key === 'Escape') closeGroup();
+                        if (event.key === 'Tab' && !event.shiftKey) {
+                          const source =
+                            groupPanel.current?.querySelector<HTMLElement>(
+                              '.axis-group__source',
+                            );
+                          if (source) {
+                            event.preventDefault();
+                            source.focus();
+                          }
+                        }
+                      }}
                     >
                       <span>{shortDate(event.date)}</span>
                       <strong>+{group.events.length}</strong>
                     </button>
                   ) : (
-                    link(event, labels, 'axis-node')
+                    <>
+                      {link(event, labels, 'axis-node')}
+                      <span className="axis-node__full" aria-hidden="true">
+                        {event.title}
+                      </span>
+                    </>
                   )}
                 </div>
               );
             })}
           </div>
         )}
-        {model.events.length > 0 && (
-          <ol className={list ? 'axis-list' : 'axis-list axis-list--mobile'}>
-            {!list && (
-              <li className="axis-list__today">
-                <span className="axis-list__mark" aria-hidden="true" />
-                <strong>今天</strong>
-                <time dateTime={today}>{shortDate(today)}</time>
-              </li>
-            )}
-            {(list
-              ? model.events
-              : [
-                  ...model.events.filter(({ date }) => date >= today),
-                  ...model.events.filter(({ date }) => date < today),
-                ]
-            ).map((event) => (
-              <li
-                key={`${event.kind}:${event.id}`}
-                className={`axis-list__${event.kind}`}
-              >
-                <span className="axis-list__mark" aria-hidden="true" />
-                <time dateTime={event.date}>{shortDate(event.date)}</time>
-                {link(
-                  event,
-                  <>
-                    <span>{event.title}</span>
-                    <small>
-                      {kindNames[event.kind]}
-                      {event.date < today ? ' · 已逾期' : ''}
-                    </small>
-                  </>,
-                  'axis-list__source',
+        {showList && (model.events.length > 0 || compact) && (
+          <ol
+            className={`axis-list${compact ? ' axis-list--mobile' : ''}${drawing && compact ? ' axis-list--draw' : ''}`}
+          >
+            {compact ? (
+              <>
+                <li className="axis-list__today">
+                  <span className="axis-list__mark" aria-hidden="true" />
+                  <strong>今天</strong>
+                  <time dateTime={today}>{shortDate(today)}</time>
+                </li>
+                {futureEvents.map(listRow)}
+                {overdueEvents.length > 0 && (
+                  <li className="axis-list__past">
+                    <strong>逾期</strong>
+                  </li>
                 )}
-              </li>
-            ))}
+                {overdueEvents.map(listRow)}
+              </>
+            ) : (
+              model.events.map(listRow)
+            )}
           </ol>
         )}
       </div>
-      {!list && selectedGroup && (
-        <div className="axis-group stack" id={`${id}-group`}>
-          <div className="section-bar">
-            <h3>{selectedGroup.events.length} 个相邻节点</h3>
-            <Button variant="text" onClick={() => setExpanded(undefined)}>
-              收起节点
-            </Button>
-          </div>
+      {!showList && selectedGroup && (
+        <div className="axis-group stack" id={`${id}-group`} ref={groupPanel}>
+          <h3>{selectedGroup.events.length} 个相邻节点</h3>
           <ul className="axis-group__list">
-            {selectedGroup.events.map((event) => (
+            {selectedGroup.events.map((event, index) => (
               <li key={`${event.kind}:${event.id}`}>
                 <time dateTime={event.date}>{event.date}</time>
-                {link(event, event.title, 'axis-group__source')}
+                {link(event, event.title, 'axis-group__source', (key) => {
+                  if (
+                    key.key === 'Escape' ||
+                    (index === 0 && key.shiftKey && key.key === 'Tab')
+                  ) {
+                    key.preventDefault();
+                    closeGroup();
+                  }
+                })}
               </li>
             ))}
           </ul>
+          <div>
+            <Button variant="text" onClick={closeGroup}>
+              收起节点
+            </Button>
+          </div>
         </div>
       )}
       {model.events.length ? (

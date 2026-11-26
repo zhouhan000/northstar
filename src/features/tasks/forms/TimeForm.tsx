@@ -26,31 +26,40 @@ export function TimeForm({
   const data = useStore(store, (state) => state.data);
   const today = useToday(data.settings.timezone);
   const [taskId, setTaskId] = useState(task?.id ?? '');
+  const [projectId, setProjectId] = useState(task?.projectId ?? '');
+  const [courseId, setCourseId] = useState(task?.courseId ?? '');
   const [category, setCategory] = useState(taskTimeCategory(task, data));
   const [dirty, setDirty] = useState(false);
   const [message, setMessage] = useState('');
+  const [dateError, setDateError] = useState('');
   const id = useId();
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const minutes = Number(form.get('minutes'));
+    const date = String(form.get('date') ?? '');
+    setDateError('');
     if (!Number.isInteger(minutes) || minutes < 1 || minutes > 1440) {
       setMessage('请输入 1–1440 之间的整数分钟。');
       const input = event.currentTarget.elements.namedItem('minutes');
       if (input instanceof HTMLElement) input.focus();
       return;
     }
-    const linked = data.tasks.find(({ id }) => id === taskId);
+    if (!date) {
+      setMessage('');
+      setDateError('请输入有效的日历日期。');
+      const input = event.currentTarget.elements.namedItem('date');
+      if (input instanceof HTMLElement) input.focus();
+      return;
+    }
     const result = store.dispatch(
       createEntity('timeLogs', {
         minutes,
-        date: String(form.get('date')),
+        date,
         category,
         taskId: taskId || undefined,
-        projectId:
-          String(form.get('projectId') || linked?.projectId || '') || undefined,
-        courseId:
-          String(form.get('courseId') || linked?.courseId || '') || undefined,
+        projectId: projectId || undefined,
+        courseId: courseId || undefined,
         orderId: String(form.get('orderId') || '') || undefined,
         directionId: String(form.get('directionId') || '') || undefined,
         note: String(form.get('note') ?? '').trim() || undefined,
@@ -68,16 +77,17 @@ export function TimeForm({
       title="记录用时"
       onClose={onClose}
       dirty={dirty}
-      footer={
+      submitFormId={id}
+      footer={(requestClose) => (
         <div className="actions">
           <Button form={id} type="submit">
             保存用时
           </Button>
-          <Button variant="secondary" onClick={onClose}>
-            取消
+          <Button variant="secondary" onClick={requestClose}>
+            {task ? '跳过' : '取消'}
           </Button>
         </div>
-      }
+      )}
     >
       <form
         id={id}
@@ -86,9 +96,15 @@ export function TimeForm({
         onSubmit={submit}
         onChange={() => setDirty(true)}
       >
+        {task && (
+          <p className="small muted">
+            已完成任务。可以记录实际用时，也可以跳过。
+          </p>
+        )}
         <div className="field-pair">
           <Field
             label="分钟"
+            announceError
             hint="填写 1–1440 分钟。"
             error={message.startsWith('请输入') ? message : undefined}
           >
@@ -109,7 +125,7 @@ export function TimeForm({
               />
             )}
           </Field>
-          <Field label="日期">
+          <Field label="日期" error={dateError} announceError>
             {(attrs) => (
               <DateInput {...attrs} name="date" defaultValue={today} />
             )}
@@ -123,12 +139,12 @@ export function TimeForm({
               value={taskId}
               onChange={(event) => {
                 setTaskId(event.target.value);
-                setCategory(
-                  taskTimeCategory(
-                    data.tasks.find(({ id }) => id === event.target.value),
-                    data,
-                  ),
+                const linked = data.tasks.find(
+                  ({ id }) => id === event.target.value,
                 );
+                setProjectId(linked?.projectId ?? '');
+                setCourseId(linked?.courseId ?? '');
+                setCategory(taskTimeCategory(linked, data));
               }}
             >
               <option value="">不关联任务</option>
@@ -188,9 +204,26 @@ export function TimeForm({
             ).map(([name, label, options]) => (
               <Field key={name} label={label}>
                 {(attrs) => (
-                  <Select {...attrs} name={name}>
+                  <Select
+                    {...attrs}
+                    name={name}
+                    value={
+                      name === 'projectId'
+                        ? projectId
+                        : name === 'courseId'
+                          ? courseId
+                          : undefined
+                    }
+                    onChange={
+                      name === 'projectId'
+                        ? (event) => setProjectId(event.target.value)
+                        : name === 'courseId'
+                          ? (event) => setCourseId(event.target.value)
+                          : undefined
+                    }
+                  >
                     <option value="">
-                      {options.length ? '使用任务关联或留空' : '暂无可关联记录'}
+                      {options.length ? '不关联' : '暂无可关联记录'}
                     </option>
                     {options.map(({ id, label }) => (
                       <option value={id} key={id}>
@@ -206,7 +239,7 @@ export function TimeForm({
             </Field>
           </div>
         </details>
-        {message && (
+        {message && !message.startsWith('请输入') && (
           <p role="alert" className="error-text">
             {message}
           </p>

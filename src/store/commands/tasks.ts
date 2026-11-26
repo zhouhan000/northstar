@@ -30,7 +30,8 @@ export function setTaskStatus(id: string, status: Task['status']): DataCommand {
       };
     const completedAt =
       status === 'done'
-        ? (task.completedAt ?? context.clock().toISOString())
+        ? ((task.status === 'done' ? task.completedAt : undefined) ??
+          context.clock().toISOString())
         : undefined;
     return updateEntity('tasks', id, { status, completedAt })(data, context);
   };

@@ -293,7 +293,9 @@ export function createStore({
     revision += 1;
     publish({
       data: result.data,
-      undo: undoEntry && { expiresAt: undoEntry.expiresAt },
+      undo:
+        undoEntry &&
+        (result.restore ? { expiresAt: undoEntry.expiresAt } : state.undo),
       persistence: { ...state.persistence, pending: true },
     });
     if (!state.persistence.replacing && !disposed) schedule();

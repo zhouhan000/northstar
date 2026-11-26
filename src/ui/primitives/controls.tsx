@@ -55,11 +55,13 @@ export function Field({
   label,
   hint,
   error,
+  announceError = false,
   children,
 }: {
   label: ReactNode;
   hint?: ReactNode;
   error?: string;
+  announceError?: boolean;
   children: (attrs: FieldAttributes) => ReactNode;
 }) {
   const id = useId();
@@ -81,7 +83,11 @@ export function Field({
         </p>
       )}
       {error && (
-        <p id={errorId} className="small error-text">
+        <p
+          id={errorId}
+          className="small error-text"
+          role={announceError ? 'alert' : undefined}
+        >
           <span aria-hidden="true">! </span>
           {error}
         </p>

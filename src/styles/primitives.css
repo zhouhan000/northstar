@@ -292,14 +292,21 @@ textarea.control {
 .dialog__handle {
   display: none;
 }
-.toast {
+.toast-stack {
   position: fixed;
   z-index: 5;
   inset-inline-start: 50%;
   inset-block-end: var(--s-5);
   translate: -50% 0;
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
   inline-size: max-content;
   max-inline-size: calc(100% - var(--s-6));
+  pointer-events: none;
+}
+.toast {
+  max-inline-size: 100%;
   padding: var(--s-3) var(--s-4);
   border-radius: var(--r-2);
   color: var(--paper);
@@ -308,6 +315,7 @@ textarea.control {
   display: flex;
   gap: var(--s-3);
   align-items: center;
+  pointer-events: auto;
 }
 @keyframes overlay-in {
   from {
@@ -337,7 +345,7 @@ textarea.control {
     margin: var(--s-2) auto 0;
     background: var(--edge);
   }
-  .toast {
+  .toast-stack {
     inset-block-end: calc(
       var(--nav-height) + var(--touch) + env(safe-area-inset-bottom) +
         var(--s-5)

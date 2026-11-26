@@ -15,7 +15,7 @@ const utilities = [
   { path: '/tasks', title: '全部任务' },
   { path: '/settings', title: '设置与数据' },
 ];
-type Item = { path: string; title: string };
+type Item = { path: string; title: string; cue?: string };
 
 export function Brand({ link = true }: { link?: boolean }) {
   const wordmark = (
@@ -23,7 +23,7 @@ export function Brand({ link = true }: { link?: boolean }) {
       <svg aria-hidden="true" viewBox="0 0 20 24" fill="currentColor">
         <path d="M10 2 15 9H11.4V22H8.6V9H5Z" />
       </svg>
-      <span>NORTHSTAR</span>
+      <span lang="en">NORTHSTAR</span>
     </>
   );
   return link ? (
@@ -47,6 +47,7 @@ function MenuLinks({
       key={item.path}
       to={item.path}
       end={item.path === '/'}
+      lang={item.cue ? 'en' : undefined}
       onClick={onClick}
     >
       {item.title}

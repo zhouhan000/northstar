@@ -17,7 +17,7 @@ interface DialogProps {
   onClose: () => void;
   dirty?: boolean;
   busy?: boolean;
-  footer?: ReactNode;
+  footer?: ReactNode | ((requestClose: () => void) => ReactNode);
   returnFocusTo?: RefObject<HTMLElement | null>;
   submitFormId?: string;
 }
@@ -134,7 +134,9 @@ export function Dialog({
           {children}
         </div>
         {footer && !confirmingExit && (
-          <footer className="dialog__footer">{footer}</footer>
+          <footer className="dialog__footer">
+            {typeof footer === 'function' ? footer(requestClose) : footer}
+          </footer>
         )}
         {confirmingExit && (
           <div className="dialog__body stack" ref={confirmButton}>

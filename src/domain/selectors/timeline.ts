@@ -41,14 +41,14 @@ export function buildAxisModel(
   width: number,
   days: number,
 ) {
-  const range = Math.max(1, days);
+  const range = Math.min(Math.max(1, days), diffDays('9999-12-31', today));
   const todayX = width * 0.12;
   const end = addDays(today, range);
   const xAt = (date: string) => {
     const offset = diffDays(date, today);
     return offset < 0
       ? todayX * (1 + Math.max(-7, offset) / 7)
-      : todayX + ((width - todayX) * offset) / range;
+      : todayX + ((width - todayX) * offset) / Math.max(1, range);
   };
   const ordered = events
     .filter(({ date }) => date <= end)
@@ -58,13 +58,34 @@ export function buildAxisModel(
         a.kind.localeCompare(b.kind) ||
         a.id.localeCompare(b.id),
     );
-  const groups: { x: number; lane: number; events: AxisEvent[] }[] = [];
+  const groups: {
+    x: number;
+    labelX: number;
+    lane: number;
+    events: AxisEvent[];
+  }[] = [];
   for (const event of ordered) {
     const x = xAt(event.date);
     const prior = groups.at(-1);
-    if (prior && x - xAt(prior.events.at(-1)!.date) < 56)
+    if (
+      prior &&
+      prior.events[0]!.date < today === event.date < today &&
+      x - prior.x < 56
+    )
       prior.events.push(event);
-    else groups.push({ x, lane: groups.length % 2, events: [event] });
+    else
+      groups.push({ x, labelX: x, lane: groups.length % 2, events: [event] });
+  }
+  const slot = Math.min(108, width / Math.max(1, Math.ceil(groups.length / 2)));
+  const labelWidth = Math.min(100, slot);
+  for (const lane of [0, 1]) {
+    const rows = groups.filter((group) => group.lane === lane);
+    let previous = labelWidth / 2 - slot;
+    rows.forEach((group, index) => {
+      const max = width - labelWidth / 2 - (rows.length - index - 1) * slot;
+      group.labelX = Math.max(previous + slot, Math.min(max, group.x));
+      previous = group.labelX;
+    });
   }
   const ticks: { date: string; x: number; kind: 'week' | 'month' }[] = [];
   // Advance by weeks or months, preserving exact month boundaries in long views.
@@ -73,20 +94,24 @@ export function buildAxisModel(
     const date = addDays(today, index);
     if (!date.endsWith('-01')) ticks.push({ date, x: xAt(date), kind: 'week' });
   }
-  const [startYear, startMonth] = today.split('-').map(Number);
-  let month = startMonth!,
-    year = startYear!;
-  while (true) {
-    const date = `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-01`;
-    if (date > end) break;
-    if (date > today) ticks.push({ date, x: xAt(date), kind: 'month' });
-    if (month === 12) {
-      month = 1;
-      year += 1;
-    } else month += 1;
+  const monthNumber = (date: string) =>
+    Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7)) - 1;
+  const startMonth = monthNumber(today);
+  const endMonth = monthNumber(end);
+  const monthStep = Math.max(1, Math.ceil((endMonth - startMonth) / 8));
+  for (
+    let index = startMonth + monthStep;
+    index <= endMonth;
+    index += monthStep
+  ) {
+    const year = String(Math.floor(index / 12)).padStart(4, '0');
+    const month = String((index % 12) + 1).padStart(2, '0');
+    const date = `${year}-${month}-01`;
+    ticks.push({ date, x: xAt(date), kind: 'month' });
   }
   return {
     todayX,
+    labelWidth,
     end,
     groups,
     events: ordered,

@@ -2,6 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createEmpty } from '../../src/data/seed/empty.ts';
 import {
+  claimAxisAnimation,
+  createAxisAnimationClaim,
+} from '../../src/data/storage/axisSession.ts';
+import { addDays, diffDays } from '../../src/domain/dates.ts';
+import {
   buildAxisModel,
   buildTimelineEvents,
   nextTarget,
@@ -86,6 +91,8 @@ test('R-03 bound exams, urgent exception and score reasons', () => {
   assert.equal(examModeState(data, today).active, true);
   assert.equal(getNextExam(data.courses, today)?.days, 15);
   data.courses[0]!.status = 'archived';
+  assert.equal(getNextExam(data.courses, today)?.days, 15);
+  delete data.courses[0]!.examDate;
   assert.equal(getNextExam(data.courses, today), undefined);
   data.settings.examMode = 'on';
   assert.equal(examModeState(data, today).reason, 'manual');
@@ -119,6 +126,7 @@ test('R-03 stable ties: date, known estimate, created timestamp, ID', () => {
   };
   data.tasks = [
     { ...template, id: 'Z' },
+    { ...template, id: 'largest', estimateMin: Number.MAX_SAFE_INTEGER },
     { ...template, id: 'sameB', estimateMin: 20 },
     { ...template, id: 'sameA', estimateMin: 20 },
     { ...template, id: 'earliest', dueDate: '2026-12-22' },
@@ -133,7 +141,7 @@ test('R-03 stable ties: date, known estimate, created timestamp, ID', () => {
   ];
   assert.deepEqual(
     rankTasks(data, today).map(({ task }) => task.id),
-    ['earliest', 'short', 'old', 'sameA', 'sameB', 'Z', 'none'],
+    ['earliest', 'short', 'old', 'sameA', 'sameB', 'largest', 'Z', 'none'],
   );
 });
 
@@ -230,4 +238,86 @@ test('setup checklist and empty statistics derive only from real records', () =>
     requirements: true,
     export: true,
   });
+});
+
+test('North Axis keeps overdue groups separate, packs label boxes, and bounds far-future dates', () => {
+  const eventDates = [-9, -2, 2, 3, 7, 8, 12, 16, 23];
+  const events = eventDates.map((offset, index) => ({
+    date: addDays(today, offset),
+    kind: 'task' as const,
+    id: String(index),
+    title: String(offset),
+  }));
+  const model = buildAxisModel(events, today, 705, 30);
+  for (const group of model.groups) {
+    assert.ok(
+      group.events.every(({ date }) => date < today === group.x < model.todayX),
+    );
+    assert.ok(group.labelX - model.labelWidth / 2 >= 0);
+    assert.ok(group.labelX + model.labelWidth / 2 <= 705);
+  }
+  for (const lane of [0, 1]) {
+    const labels = model.groups.filter((group) => group.lane === lane);
+    labels
+      .slice(1)
+      .forEach(({ labelX }, index) =>
+        assert.ok(labelX - labels[index]!.labelX >= model.labelWidth),
+      );
+  }
+  const boundary = buildAxisModel(
+    [
+      { ...events[0]!, date: today },
+      { ...events[1]!, date: addDays(today, 7) },
+    ],
+    today,
+    700,
+    77,
+  );
+  assert.equal(boundary.groups.length, 2);
+  assert.equal(boundary.groups[1]!.x - boundary.groups[0]!.x, 56);
+  const farDate = '9999-12-31';
+  const far = { ...events[0]!, kind: 'target' as const, date: farDate };
+  const wide = buildAxisModel([far], today, 1000, diffDays(farDate, today));
+  assert.deepEqual(wide.events, [far]);
+  assert.equal(wide.groups[0]?.x, 1000);
+  assert.ok(wide.ticks.length < 30);
+  assert.equal(buildAxisModel([far], '9999-12-15', 1000, 90).end, farDate);
+});
+
+test('R-03 creation sorting preserves sub-millisecond precision across ISO offsets', () => {
+  const data = createEmpty();
+  const seed = fixedWeek().tasks[0]!;
+  data.tasks = [
+    { ...seed, id: 'a', createdAt: '2026-12-02T12:00:00.001002+08:00' },
+    { ...seed, id: 'z', createdAt: '2026-12-02T04:00:00.001001Z' },
+    { ...seed, id: 'b', createdAt: '2026-12-02T04:00:00.001002000Z' },
+  ];
+  assert.deepEqual(
+    rankTasks(data, today).map(({ task }) => task.id),
+    ['z', 'a', 'b'],
+  );
+});
+
+test('the axis animation runs once in a session even across reloads and survives blocked storage', () => {
+  const keys = new Map<string, string>();
+  const session = {
+    getItem: (key: string) => keys.get(key) ?? null,
+    setItem: (key: string, value: string) => keys.set(key, value),
+  };
+  Object.defineProperty(globalThis, 'window', {
+    configurable: true,
+    value: { sessionStorage: session },
+  });
+  try {
+    assert.equal(claimAxisAnimation(), true);
+    assert.equal(claimAxisAnimation(), false);
+    assert.equal(createAxisAnimationClaim(() => session)(), false);
+    const blocked = createAxisAnimationClaim(() => {
+      throw new Error('blocked');
+    });
+    assert.equal(blocked(), true);
+    assert.equal(blocked(), false);
+  } finally {
+    Reflect.deleteProperty(globalThis, 'window');
+  }
 });

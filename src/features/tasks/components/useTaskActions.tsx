@@ -26,7 +26,7 @@ export function useTaskActions() {
       notify('暂时无法删除记录。');
       return;
     }
-    const expiresAt = store.getState().undo?.expiresAt;
+    const undo = store.getState().undo;
     notify(
       key === 'tasks' ? `已删除任务《${label}》。` : '已删除用时记录。',
       <Button
@@ -34,7 +34,7 @@ export function useTaskActions() {
         variant="text"
         onClick={() => {
           const state = store.getState();
-          if (!state.undo || state.undo.expiresAt !== expiresAt) {
+          if (!undo || state.undo !== undo) {
             notify('这次删除的撤销时间已结束。');
             return;
           }

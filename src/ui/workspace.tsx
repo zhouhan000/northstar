@@ -2,11 +2,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { MAX_IMPORT_BYTES } from '@/data/importExport';
-import { updateSettings, type Store } from '@/store';
+import { updateSettings, useStore, type Store } from '@/store';
 import { LiveRegion, Toast } from './primitives';
 
 interface Download {
@@ -30,17 +31,30 @@ export function downloadFile(file: Download) {
   return blob.size;
 }
 
+interface Notice {
+  id: number;
+  text: string;
+  action?: ReactNode;
+}
+
 function useWorkspaceController(store: Store) {
-  const [notice, setNotice] = useState<{
-    text: string;
-    action?: ReactNode;
-    undo?: boolean;
-  }>();
+  const nextNotice = useRef(0);
+  const [notice, setNotice] = useState<Notice>();
+  const [undoNotice, setUndoNotice] = useState<
+    Notice & { entry: ReturnType<Store['getState']>['undo'] }
+  >();
+  const undoState = useStore(store, (state) => state.undo);
   const clearNotice = useCallback(() => setNotice(undefined), []);
+  const clearUndoNotice = useCallback(() => setUndoNotice(undefined), []);
   const notify = useCallback(
-    (text: string, action?: ReactNode, undo = false) =>
-      setNotice({ text, action, undo }),
-    [],
+    (text: string, action?: ReactNode, undo = false) => {
+      const next = { id: ++nextNotice.current, text, action };
+      if (undo) {
+        setNotice(undefined);
+        setUndoNotice({ ...next, entry: store.getState().undo });
+      } else setNotice(next);
+    },
+    [store],
   );
   const exportCurrent = useCallback(() => {
     const file = store.exportSnapshot();
@@ -65,7 +79,15 @@ function useWorkspaceController(store: Store) {
     );
   }, [store, notify]);
 
-  return { notice, clearNotice, exportCurrent, notify };
+  return {
+    notice,
+    undoNotice:
+      undoState && undoNotice?.entry === undoState ? undoNotice : undefined,
+    clearNotice,
+    clearUndoNotice,
+    exportCurrent,
+    notify,
+  };
 }
 
 const Workspace = createContext<{
@@ -81,21 +103,39 @@ export function WorkspaceProvider({
   store: Store;
   children: ReactNode;
 }) {
-  const { notice, clearNotice, exportCurrent, notify } =
-    useWorkspaceController(store);
+  const {
+    notice,
+    undoNotice,
+    clearNotice,
+    clearUndoNotice,
+    exportCurrent,
+    notify,
+  } = useWorkspaceController(store);
   return (
     <Workspace.Provider value={{ store, notify, exportCurrent }}>
       {children}
-      <LiveRegion hidden>{notice?.text}</LiveRegion>
-      {notice && (
-        <Toast
-          key={notice.text}
-          message={notice.text}
-          onDismiss={clearNotice}
-          announce={false}
-          action={notice.action}
-          undo={notice.undo ? notice.action : undefined}
-        />
+      <LiveRegion hidden>{notice?.text ?? undoNotice?.text}</LiveRegion>
+      {(notice || undoNotice) && (
+        <div className="toast-stack">
+          {notice && (
+            <Toast
+              key={notice.id}
+              message={notice.text}
+              onDismiss={clearNotice}
+              announce={false}
+              action={notice.action}
+            />
+          )}
+          {undoNotice && (
+            <Toast
+              key={undoNotice.id}
+              message={undoNotice.text}
+              onDismiss={clearUndoNotice}
+              announce={false}
+              undo={undoNotice.action}
+            />
+          )}
+        </div>
       )}
     </Workspace.Provider>
   );

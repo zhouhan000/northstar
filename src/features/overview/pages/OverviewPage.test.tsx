@@ -75,9 +75,7 @@ test('empty focus offers real quick entry and missing metrics do not produce inv
     const status = screen.getByRole('table', { name: '各领域状态' });
     expect(within(status).getAllByRole('row')).toHaveLength(6);
     expect(status).not.toHaveTextContent('%');
-    await userEvent.click(
-      screen.getByRole('button', { name: '添加任务' }),
-    );
+    await userEvent.click(screen.getByRole('button', { name: '添加任务' }));
     expect(screen.getByRole('textbox', { name: '任务标题' })).toHaveFocus();
   } finally {
     dispose();

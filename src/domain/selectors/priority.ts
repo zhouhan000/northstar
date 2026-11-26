@@ -59,9 +59,7 @@ export function scoreTask(
     },
   ];
   if (exam.active) {
-    const course = data.courses.find(
-      ({ id, status }) => id === task.courseId && status === 'active',
-    );
+    const course = data.courses.find(({ id }) => id === task.courseId);
     if (course?.examDate) {
       const remaining = diffDays(course.examDate, today);
       if (remaining >= 0 && remaining <= exam.threshold) {
@@ -82,9 +80,7 @@ export function scoreTask(
     )
   )
     reasons.push({ label: '关联进行中的目标', points: 5 });
-  const milestone = data.milestones.find(
-    ({ id, status }) => id === task.milestoneId && status === 'todo',
-  );
+  const milestone = data.milestones.find(({ id }) => id === task.milestoneId);
   if (milestone?.dueDate) {
     const remaining = diffDays(milestone.dueDate, today);
     if (remaining >= 0 && remaining <= 7)
@@ -100,13 +96,24 @@ export function scoreTask(
 }
 
 export function compareTaskDates(a: Task, b: Task) {
-  return (
-    (a.dueDate ?? '\uffff').localeCompare(b.dueDate ?? '\uffff') ||
-    (a.estimateMin ?? Number.MAX_SAFE_INTEGER) -
-      (b.estimateMin ?? Number.MAX_SAFE_INTEGER) ||
-    Date.parse(a.createdAt) - Date.parse(b.createdAt) ||
-    (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
-  );
+  if (a.dueDate !== b.dueDate) {
+    if (a.dueDate === undefined) return 1;
+    if (b.dueDate === undefined) return -1;
+    return a.dueDate < b.dueDate ? -1 : 1;
+  }
+  if (a.estimateMin !== b.estimateMin) {
+    if (a.estimateMin === undefined) return 1;
+    if (b.estimateMin === undefined) return -1;
+    return a.estimateMin - b.estimateMin;
+  }
+  const instant = Date.parse(a.createdAt) - Date.parse(b.createdAt);
+  if (instant) return instant;
+  const submillisecond = (timestamp: string) =>
+    (timestamp.match(/\.(\d+)/)?.[1] ?? '').slice(3).replace(/0+$/, '');
+  const fractionA = submillisecond(a.createdAt);
+  const fractionB = submillisecond(b.createdAt);
+  if (fractionA !== fractionB) return fractionA < fractionB ? -1 : 1;
+  return a.id < b.id ? -1 : a.id > b.id ? 1 : 0;
 }
 
 export function rankTasks(data: AppData, today: string) {
