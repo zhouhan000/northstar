@@ -90,7 +90,7 @@ export function KnowledgeEditor({
     <RecordEditor
       title={point ? '编辑知识点' : '添加知识点'}
       onClose={onClose}
-      message="已保存知识点修改。"
+      message="已更新知识点。"
       fields={[
         {
           name: 'title',
@@ -216,7 +216,7 @@ export function MistakeEditor({
       title={mistake ? '编辑错题' : '添加错题'}
       fields={fields}
       onClose={onClose}
-      message="已保存错题修改。"
+      message="已更新错题。"
       command={(v) => {
         const fields: EntityFields<'mistakes'> = {
           courseId,

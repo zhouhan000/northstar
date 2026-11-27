@@ -126,7 +126,7 @@ export function MilestoneEditor({
     <RecordEditor
       title={milestone ? '编辑里程碑' : '添加里程碑'}
       onClose={onClose}
-      message="已保存里程碑修改。"
+      message="已更新里程碑。"
       fields={[
         {
           name: 'title',
