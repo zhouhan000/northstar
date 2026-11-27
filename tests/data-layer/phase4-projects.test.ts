@@ -12,6 +12,7 @@ import {
 } from '../../src/domain/selectors/evidence.ts';
 import {
   addOutcome,
+  saveOutcome,
   saveMilestone,
 } from '../../src/store/commands/projects.ts';
 import { removeEntity } from '../../src/store/commands/index.ts';
@@ -192,4 +193,65 @@ test('FR-PR-02/07 preconfigured projects remain editable and status filter uses 
   data.projects[0]!.status = 'paused';
   assert.equal(projectsModel(data, 'active').length, 2);
   assert.equal(projectsModel(data, 'all').length, 3);
+});
+
+test('BR-04 outcome edits report rises, falls and removed claims without changing self-assessments', () => {
+  const data = fixedWeek();
+  const fields = {
+    title: '可展示功能',
+    kind: 'feature' as const,
+    date: today,
+    projectId: 'P1',
+    skillClaims: [{ skillId: 'S1', level: 2 }],
+  };
+  const context = ctx();
+  const added = addOutcome(fields)(data, context);
+  assert.equal(added.kind, 'ok');
+  if (added.kind !== 'ok') return;
+  const id = added.data.outcomes[0]!.id;
+  const raised = saveOutcome(
+    { ...fields, skillClaims: [{ skillId: 'S1', level: 4 }] },
+    id,
+  )(added.data, context);
+  assert.equal(raised.kind, 'ok');
+  if (raised.kind !== 'ok') return;
+  assert.deepEqual(raised.evidenceChanges, [
+    { skillId: 'S1', before: 2, after: 4 },
+  ]);
+  const lowered = saveOutcome(fields, id)(raised.data, context);
+  assert.equal(lowered.kind, 'ok');
+  if (lowered.kind !== 'ok') return;
+  assert.deepEqual(lowered.evidenceChanges, [
+    { skillId: 'S1', before: 4, after: 2 },
+  ]);
+  const cleared = saveOutcome({ ...fields, skillClaims: [] }, id)(
+    lowered.data,
+    context,
+  );
+  assert.equal(cleared.kind, 'ok');
+  if (cleared.kind !== 'ok') return;
+  assert.deepEqual(cleared.evidenceChanges, [
+    { skillId: 'S1', before: 2, after: 0 },
+  ]);
+  assert.equal(cleared.data.skills[0]?.selfLevel, 3);
+  assert.equal(data.outcomes.length, 0);
+  assert.equal(saveOutcome(fields, 'missing')(data, context).kind, 'invalid');
+});
+
+test('BR-08 milestone deletion preview and inverse agree for retained tasks and optional task cascade', () => {
+  const data = fixedWeek();
+  data.tasks[2]!.milestoneId = 'M1';
+  assert.equal(removalImpact(data, 'milestones', 'M1').tasks, 1);
+  const result = removeEntity('milestones', 'M1')(data, ctx());
+  assert.equal(result.kind, 'ok');
+  if (result.kind !== 'ok') return;
+  assert.equal(result.data.tasks[2]?.milestoneId, null);
+  assert.equal(result.data.tasks[2]?.projectId, 'P1');
+  assert.deepEqual(result.restore?.(result.data), data);
+  const cascade = removeEntity('milestones', 'M1', { removeLinkedTasks: true })(
+    data,
+    ctx(),
+  );
+  assert.equal(cascade.kind, 'ok');
+  if (cascade.kind === 'ok') assert.equal(cascade.data.tasks.length, 7);
 });

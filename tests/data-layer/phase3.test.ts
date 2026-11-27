@@ -185,7 +185,12 @@ test('AT-OV-09 arithmetic: 30 and 90 day scale, past zone, grouped positions and
   const target = nextTarget(data.goals, today);
   assert.equal(target?.targetDate, '2027-03-01');
   const events = buildTimelineEvents(data);
-  assert.ok(events.every(({ kind }) => kind === 'target' || kind === 'task'));
+  // Phase 4 adds real exam/milestone sources; all phase-3 geometry assertions below remain.
+  assert.ok(
+    events.every(({ kind }) =>
+      ['target', 'task', 'exam', 'milestone'].includes(kind),
+    ),
+  );
   const first = {
     kind: 'exam' as const,
     id: 'e',

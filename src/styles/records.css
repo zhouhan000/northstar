@@ -84,7 +84,7 @@
   .record-list > li {
     align-items: stretch;
   }
-  .module-content .ledger td > :last-child {
+  .module-content .ledger td > :last-child:not(a) {
     min-inline-size: 0;
   }
   .module-content .ledger td {

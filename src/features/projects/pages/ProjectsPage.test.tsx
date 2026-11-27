@@ -43,6 +43,9 @@ test('FR-PR-01 AT-PRJ-01 unsafe repository URLs fail inline and valid links reta
       within(dialog).getByRole('button', { name: '编辑项目' }),
     );
     expect(input).toHaveFocus();
+    expect(
+      within(dialog).getByText('请输入完整的 http 或 https 链接。'),
+    ).toBeVisible();
     expect(store.getState().data.projects[0]?.repoUrl).toBeUndefined();
     await userEvent.clear(input);
     await userEvent.type(input, 'https://github.com/x/y');

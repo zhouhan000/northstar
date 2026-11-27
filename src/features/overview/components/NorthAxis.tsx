@@ -121,10 +121,18 @@ export function NorthAxis({
     className?: string,
     onKeyDown?: (event: KeyboardEvent) => void,
   ) {
-    return event.kind === 'task' ? (
+    const source =
+      event.kind === 'task'
+        ? taskPath(event.id)
+        : event.kind === 'exam'
+          ? `/academic/${encodeURIComponent(event.id)}`
+          : event.kind === 'milestone'
+            ? `/projects/${encodeURIComponent(event.sourceId ?? '')}?tab=milestones&milestone=${encodeURIComponent(event.id)}`
+            : undefined;
+    return source ? (
       <Link
         className={className}
-        to={taskPath(event.id)}
+        to={source}
         aria-label={eventLabel(event)}
         title={event.title}
         onKeyDown={onKeyDown}
@@ -181,7 +189,7 @@ export function NorthAxis({
         <div className="section-heading">
           <h2 id="north-axis-title">北轴</h2>
           <p className="small muted">
-            从今天到下一步。查看目标日期与任务截止。
+            从今天到下一步。查看考试、里程碑、目标日期与任务截止。
           </p>
         </div>
         <div className="axis-controls">
@@ -307,6 +315,21 @@ export function NorthAxis({
                         cy="92"
                         r="5"
                         className="axis-aggregate"
+                      />
+                    ) : event.kind === 'exam' ? (
+                      <rect
+                        x={group.x - 4}
+                        y="88"
+                        width="8"
+                        height="8"
+                        className="axis-exam"
+                      />
+                    ) : event.kind === 'milestone' ? (
+                      <circle
+                        cx={group.x}
+                        cy="92"
+                        r="4"
+                        className="axis-milestone"
                       />
                     ) : event.kind === 'target' ? (
                       <rect
@@ -467,6 +490,14 @@ export function NorthAxis({
       {model.events.length ? (
         <div className="axis-legend small muted">
           <span>
+            <i aria-hidden="true" className="axis-legend__exam" />
+            考试
+          </span>
+          <span>
+            <i aria-hidden="true" className="axis-legend__milestone" />
+            里程碑
+          </span>
+          <span>
             <i aria-hidden="true" className="axis-legend__goal" />
             目标日期
           </span>
@@ -477,7 +508,7 @@ export function NorthAxis({
         </div>
       ) : (
         <p className="small muted">
-          这段时间内暂无节点。为任务添加截止日期，它会出现在这里。
+          这段时间内暂无节点。添加考试日期、里程碑或任务截止日期后，会出现在这里。
         </p>
       )}
       {goal && (

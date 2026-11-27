@@ -59,7 +59,7 @@ export function Banner({
   title: string;
   children?: ReactNode;
   action?: ReactNode;
-  tone?: 'info' | 'notice' | 'error';
+  tone?: 'info' | 'notice' | 'error' | 'exam';
 }) {
   return (
     <div className={`banner banner--${tone}`}>

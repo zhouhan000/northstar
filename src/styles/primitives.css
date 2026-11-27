@@ -176,6 +176,9 @@ textarea.control {
 .banner--notice {
   border-color: var(--ochre);
 }
+.banner--exam {
+  border-inline-start-color: var(--brick);
+}
 .banner--error {
   border-color: var(--brick);
 }

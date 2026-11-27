@@ -70,6 +70,7 @@ export function AcademicPage() {
         />
         {examView && (
           <Banner
+            tone="exam"
             title={
               model.exam.reason === 'manual'
                 ? '考试期（手动开启）'

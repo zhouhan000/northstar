@@ -17,32 +17,12 @@ import {
   Button,
   Dialog,
   EmptyState,
-  Ledger,
   Numeral,
   Tag,
 } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
 import { NorthAxis } from '../components/NorthAxis';
-
-const areas = [
-  {
-    title: '学业',
-    path: '/academic',
-    state: '课程与考试摘要将在阶段 4 接入。',
-  },
-  { title: '技术学习', path: '/tasks', state: '成果摘要将在阶段 4 接入。' },
-  {
-    title: '项目',
-    path: '/projects',
-    state: '项目与里程碑摘要将在阶段 4 接入。',
-  },
-  {
-    title: '实习准备',
-    path: '/career',
-    state: '岗位匹配与投递摘要将在阶段 5 接入。',
-  },
-  { title: '副业', path: '/income', state: '尚未接入收入与工时摘要。' },
-];
+import { NextExamPanel, Phase4Status } from '../components/Phase4Summary';
 
 const setup = [
   { id: 'courses', label: '添加课程与考试日期', path: '/academic' },
@@ -139,111 +119,141 @@ export function OverviewPage() {
           清除演示记录前会备份当前数据，并保留个人记录。
         </Banner>
       )}
-      <div className="overview-front">
-        <section
-          className="focus-section stack"
-          aria-labelledby="focus-heading"
-        >
-          <h2 id="focus-heading" ref={focusHeading} tabIndex={-1}>
-            今日焦点
-          </h2>
-          {!current ? (
-            <EmptyState
-              action={<Button onClick={() => setForm(true)}>添加任务</Button>}
+      {model.exam.active && (
+        <Banner
+          title={model.exam.reason === 'manual' ? '考试期：手动开启' : '考试期'}
+          tone="exam"
+          action={
+            <Link
+              className="button button--secondary"
+              to="/settings"
+              aria-label="调整考试期设置"
             >
-              还没有待办任务。添加一条，今天从这里开始。
-            </EmptyState>
-          ) : (
-            <>
-              <div className="focus-task">
-                <p className="small muted">
-                  {areaLabels[taskArea(current.task, data)]}
-                  {current.task.dueDate
-                    ? ` · ${current.task.dueDate} 截止`
-                    : ''}
-                  {current.task.status === 'doing' ? ' · 进行中' : ''}
-                </p>
-                <h3 className="focus-title">
-                  <Link to={taskPath(current.task.id)}>
-                    {current.task.title}
-                  </Link>
-                </h3>
-              </div>
-              <div className="focus-explanation">
-                <h3>为什么是它</h3>
-                <TaskReasons reasons={current.reasons} />
-              </div>
-              <div className="actions">
-                <Button
-                  variant="secondary"
-                  onClick={() => {
-                    focusHeading.current?.focus();
-                    complete(current.task, true);
-                  }}
-                >
-                  完成
-                </Button>
-                {current.task.status === 'todo' && (
+              调整设置
+            </Link>
+          }
+        >
+          {model.exam.next
+            ? `下一场考试${model.exam.next.days === 0 ? '在今天' : `还有 ${model.exam.next.days} 天`}。复习优先。`
+            : '手动开启；尚无阈值内考试。'}
+        </Banner>
+      )}
+      <div
+        className={`overview-command${model.exam.active ? ' overview-command--exam' : ''}`}
+      >
+        {model.exam.active && <NextExamPanel model={model} />}
+        <div className="overview-focus stack">
+          <section
+            className="focus-section stack"
+            aria-labelledby="focus-heading"
+          >
+            <h2 id="focus-heading" ref={focusHeading} tabIndex={-1}>
+              今日焦点
+            </h2>
+            {!current ? (
+              <EmptyState
+                action={<Button onClick={() => setForm(true)}>添加任务</Button>}
+              >
+                还没有待办任务。添加一条，今天从这里开始。
+              </EmptyState>
+            ) : (
+              <>
+                <div className="focus-task">
+                  <p className="small muted">
+                    {areaLabels[taskArea(current.task, data)]}
+                    {current.task.dueDate
+                      ? ` · ${current.task.dueDate} 截止`
+                      : ''}
+                    {current.task.status === 'doing' ? ' · 进行中' : ''}
+                  </p>
+                  <h3 className="focus-title">
+                    <Link to={taskPath(current.task.id)}>
+                      {current.task.title}
+                    </Link>
+                  </h3>
+                </div>
+                <div className="focus-explanation">
+                  <h3>为什么是它</h3>
+                  <TaskReasons reasons={current.reasons} />
+                </div>
+                <div className="actions">
                   <Button
-                    variant="text"
+                    variant="secondary"
                     onClick={() => {
                       focusHeading.current?.focus();
-                      start(current.task);
+                      complete(current.task, true);
                     }}
                   >
-                    开始
+                    完成
                   </Button>
-                )}
-                {candidates.length > 0 && (
-                  <Button
-                    variant="text"
-                    onClick={() => {
-                      const index = model.focus.findIndex(
-                        ({ task }) => task.id === current.task.id,
-                      );
-                      setAlternate(
-                        model.focus[(index + 1) % model.focus.length]?.task.id,
-                      );
-                    }}
-                  >
-                    换一个
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
-        </section>
-        <section
-          className="focus-candidates stack"
-          aria-labelledby="candidates-heading"
-        >
-          <div className="section-bar">
-            <h2 id="candidates-heading">候选任务</h2>
-            <Link to="/tasks">查看全部任务</Link>
-          </div>
-          {candidates.length ? (
-            <ol className="candidate-ledger">
-              {candidates.map(({ task, reasons, score }) => (
-                <li key={task.id}>
-                  <div className="candidate-main">
-                    <Link to={taskPath(task.id)}>{task.title}</Link>
-                    <span className="small muted">{score} 分</span>
-                  </div>
-                  <details className="task-details">
-                    <summary>查看推荐理由</summary>
-                    <TaskReasons reasons={reasons} />
-                  </details>
-                </li>
-              ))}
-            </ol>
-          ) : (
-            <p className="small muted">
-              {current
-                ? '当前没有其他候选。'
-                : '添加待办任务后，候选会按优先级排列。'}
-            </p>
-          )}
-        </section>
+                  {current.task.status === 'todo' && (
+                    <Button
+                      variant="text"
+                      onClick={() => {
+                        focusHeading.current?.focus();
+                        start(current.task);
+                      }}
+                    >
+                      开始
+                    </Button>
+                  )}
+                  {candidates.length > 0 && (
+                    <Button
+                      variant="text"
+                      onClick={() => {
+                        const index = model.focus.findIndex(
+                          ({ task }) => task.id === current.task.id,
+                        );
+                        setAlternate(
+                          model.focus[(index + 1) % model.focus.length]?.task
+                            .id,
+                        );
+                      }}
+                    >
+                      换一个
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
+          </section>
+          <section
+            className="focus-candidates stack"
+            aria-labelledby="candidates-heading"
+          >
+            <div className="section-bar">
+              <h2 id="candidates-heading">候选任务</h2>
+              <Link to="/tasks">查看全部任务</Link>
+            </div>
+            {candidates.length ? (
+              <ol className="candidate-ledger">
+                {candidates.map(({ task, reasons, score }) => (
+                  <li key={task.id}>
+                    <div className="candidate-main">
+                      <Link to={taskPath(task.id)}>{task.title}</Link>
+                      <span className="small muted">{score} 分</span>
+                    </div>
+                    <details className="task-details">
+                      <summary>查看推荐理由</summary>
+                      <TaskReasons reasons={reasons} />
+                    </details>
+                    {model.exam.active &&
+                      taskArea(task, data) !== 'academic' && (
+                        <p className="small muted">考试后再做</p>
+                      )}
+                  </li>
+                ))}
+              </ol>
+            ) : (
+              <p className="small muted">
+                {current
+                  ? '当前没有其他候选。'
+                  : '添加待办任务后，候选会按优先级排列。'}
+              </p>
+            )}
+          </section>
+        </div>
+        {!model.exam.active && <NextExamPanel model={model} />}
       </div>
       <NorthAxis
         today={today}
@@ -256,24 +266,7 @@ export function OverviewPage() {
         aria-labelledby="areas-heading"
       >
         <h2 id="areas-heading">各领域状态</h2>
-        <Ledger
-          label="各领域状态"
-          columns={[{ title: '领域' }, { title: '状态' }, { title: '入口' }]}
-          rows={areas.map((row) => ({
-            key: row.title,
-            cells: [
-              row.title,
-              <span className="muted">{row.state}</span>,
-              <Link
-                className="ledger-link"
-                to={row.path}
-                aria-label={`打开${row.title}`}
-              >
-                查看{row.title}
-              </Link>,
-            ],
-          }))}
-        />
+        <Phase4Status model={model} />
       </section>
       <div className="overview-front overview-section">
         <section className="stack" aria-labelledby="week-heading">

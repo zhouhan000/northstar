@@ -6,6 +6,7 @@ export interface AxisEvent {
   date: string;
   title: string;
   kind: 'target' | 'task' | 'exam' | 'milestone' | 'application' | 'interview';
+  sourceId?: string;
 }
 
 export function nextTarget(goals: AppData['goals'], today: string) {
@@ -30,6 +31,24 @@ export function buildTimelineEvents(data: AppData): AxisEvent[] {
     ...data.tasks.flatMap(({ id, title, dueDate, status }) =>
       (status === 'todo' || status === 'doing') && dueDate
         ? [{ id, title, date: dueDate, kind: 'task' as const }]
+        : [],
+    ),
+    ...data.courses.flatMap((c) =>
+      c.examDate
+        ? [{ id: c.id, title: c.name, date: c.examDate, kind: 'exam' as const }]
+        : [],
+    ),
+    ...data.milestones.flatMap((m) =>
+      m.status === 'todo' && m.dueDate
+        ? [
+            {
+              id: m.id,
+              title: m.title,
+              date: m.dueDate,
+              kind: 'milestone' as const,
+              sourceId: m.projectId,
+            },
+          ]
         : [],
     ),
   ];

@@ -74,6 +74,12 @@ export function RecordEditor({
               : '请输入有效数值。';
       else if (
         value &&
+        field.type === 'url' &&
+        (!URL.canParse(value) || !/^https?:\/\//i.test(value))
+      )
+        invalid[field.name] = '请输入完整的 http 或 https 链接。';
+      else if (
+        value &&
         field.type === 'date' &&
         !dateSchema.safeParse(value).success
       )
@@ -107,7 +113,20 @@ export function RecordEditor({
     setErrors(invalid);
     const first = fields.find((field) => invalid[field.name]);
     const control = first && form.elements.namedItem(first.name);
-    if (control instanceof HTMLElement) control.focus();
+    if (control instanceof HTMLElement) control.focus({ preventScroll: true });
+    requestAnimationFrame(() => {
+      if (!form.isConnected) return;
+      if (control instanceof HTMLElement) {
+        control.focus({ preventScroll: true });
+        control
+          .closest<HTMLElement>('.field')
+          ?.scrollIntoView?.({ block: 'center' });
+      } else {
+        const summary = form.querySelector<HTMLElement>('[role="alert"]');
+        summary?.focus({ preventScroll: true });
+        summary?.scrollIntoView?.({ block: 'center' });
+      }
+    });
   }
   return (
     <Dialog
@@ -134,7 +153,7 @@ export function RecordEditor({
         onChange={() => setDirty(true)}
       >
         {Object.keys(errors).length > 0 && (
-          <p role="alert" className="error-text">
+          <p role="alert" tabIndex={-1} className="error-text">
             {errors.form ?? '请修正下面的字段后重试。'}
           </p>
         )}

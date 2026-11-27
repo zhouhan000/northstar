@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { expect, test, vi } from 'vitest';
 import App from '@/App';
@@ -6,7 +6,7 @@ import { createMemoryAdapter, currentEnvelope } from '@/data/storage';
 import { createEmpty } from '@/data/seed/empty';
 import type { AppData } from '@/domain/types';
 import { createAppRouter } from '@/routes';
-import { createStore } from '@/store';
+import { createStore, updateSettings } from '@/store';
 import { fixedWeek, record } from '@/test/fixtures';
 
 async function renderOverview(data: AppData) {
@@ -25,6 +25,100 @@ async function renderOverview(data: AppData) {
   };
   return { store, adapter, dispose };
 }
+
+test('AT-OV-04/05/06/10 real sources, exam-first DOM and manual overrides remain linked', async () => {
+  const data = fixedWeek();
+  data.outcomes = [
+    {
+      ...record('O1'),
+      projectId: 'P1',
+      title: '成果甲',
+      kind: 'feature',
+      date: '2026-11-20',
+      skillClaims: [],
+    },
+    {
+      ...record('O2'),
+      projectId: 'P1',
+      title: '成果乙',
+      kind: 'feature',
+      date: '2026-11-25',
+      skillClaims: [],
+    },
+  ];
+  const { store, dispose } = await renderOverview(data);
+  try {
+    const next = await screen.findByRole('region', { name: '下一场考试' });
+    expect(next).toHaveTextContent('离散数学');
+    expect(next).toHaveTextContent('复习任务 0 / 1');
+    expect(within(next).getByRole('figure')).toHaveTextContent('10 天');
+    const focus = screen.getByRole('region', { name: '今日焦点' });
+    expect(
+      next.compareDocumentPosition(focus) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    const status = screen.getByRole('table', { name: '各领域状态' });
+    expect(status).toHaveTextContent('最近活动：2026-11-25');
+    await userEvent.click(
+      within(status).getByRole('button', { name: '本周技术工时 1 小时' }),
+    );
+    let dialog = screen.getByRole('dialog', { name: '本周技术工时来源' });
+    expect(dialog).toHaveTextContent('2026-11-30：60 分钟');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '关闭来源' }),
+    );
+    await userEvent.click(
+      within(status).getByRole('button', { name: '近 30 天新增成果 2 条' }),
+    );
+    dialog = screen.getByRole('dialog', { name: '近 30 天成果来源' });
+    expect(dialog).toHaveTextContent('成果甲');
+    expect(dialog).toHaveTextContent('成果乙');
+    await userEvent.click(
+      within(dialog).getByRole('button', { name: '关闭来源' }),
+    );
+    await act(async () => {
+      store.dispatch(updateSettings({ examMode: 'off' }));
+    });
+    expect(
+      screen.queryByRole('link', { name: '调整考试期设置' }),
+    ).not.toBeInTheDocument();
+    await act(async () => {
+      store.dispatch(updateSettings({ examMode: 'on', examLeadDays: 1 }));
+    });
+    expect(screen.getByRole('link', { name: '调整考试期设置' })).toBeVisible();
+  } finally {
+    dispose();
+  }
+});
+
+test('AT-OV-09 exam and milestone axis links open actual source records', async () => {
+  const { dispose } = await renderOverview(fixedWeek());
+  try {
+    const axis = await screen.findByRole('region', { name: '北轴' });
+    await userEvent.click(
+      within(axis).getByRole('button', { name: '以列表查看' }),
+    );
+    const exam = within(axis).getByRole('link', {
+      name: /2026-12-12 考试：离散数学/,
+    });
+    expect(exam).toHaveAttribute('href', '#/academic/C1');
+    const milestone = within(axis).getByRole('link', {
+      name: /里程碑：竞赛爬虫去重模块/,
+    });
+    expect(milestone).toHaveAttribute(
+      'href',
+      '#/projects/P1?tab=milestones&milestone=M1',
+    );
+    await userEvent.click(milestone);
+    expect(
+      await screen.findByRole('heading', { name: 'competition-hub', level: 1 }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole('checkbox', { name: '竞赛爬虫去重模块' }),
+    ).toBeVisible();
+  } finally {
+    dispose();
+  }
+});
 
 test('FX-A renders the fixed focus, ranked candidates, score explanations and the matching week filter', async () => {
   const { dispose } = await renderOverview(fixedWeek());
