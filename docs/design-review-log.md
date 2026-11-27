@@ -1,5 +1,13 @@
 # NORTHSTAR 设计审查记录
 
+## 2026-11-27 · 阶段 4 模块审查（进行中）
+
+- 读取实际 Skill 4.11.0、new-work/operate/craft-floor 与原 DESIGN_BRIEF。扩展原台账和编辑排版，不改变原产品规格/设计指针。context 实际退出 0；自动 Hooks 保持关闭，使用手动检测。
+- Academic 独立设计代理真实查看 1440/768/375 列表、三类详情、编辑和删除确认；浏览器代理独立完成七视口测试。共同发现台账、考试期知识点、任务来源链接约 27.19px 高；主代理统一补足，两个代理分别复测均 44px。模块范围 PASS，无剩余 P0/P1。
+- 源码 detect 退出 0（空数组）；三视口渲染退出 2，仅指定暖纸色 cream-palette；shot 三组退出 0。保留规格色，不新增忽略规则。主代理实际查看桌面台账和修复后手机任务截图。
+- 证据位于项目外阶段 4 目录：`design-module-academic/review.md`、`commands.json`、`after-touch-fix/targets.json` 和 `browser/academic-module-report.md`。
+- Projects 模块尚在评审，完整阶段两轮独立评分尚未完成，不以模块报告冒充整体通过。
+
 ## 2026-11-26 · 阶段 2
 
 使用项目级 Impeccable 4.11.0 和引擎 0.1.30。先运行 `impeccable context` 识别 `PRODUCT.md` 与 `DESIGN.md`，随后读取设计指针指向的 `DESIGN_BRIEF.md`。当前规格是固定的视觉方向。按 `new-work` 和 `operate` 的现有视觉体系流程，用代码搭建令牌、原生控件、台账与三套导航。沿用 Newsreader、IBM Plex、森林绿和纸面色，字体仅从本地构建加载。上下文提示产品文档使用旧格式，保留原文。`hooks status` 确认 Codex 钩子已接线。自动触发仍需会话内通过 `/hooks` 授权。本轮使用手动命令。

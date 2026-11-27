@@ -12,6 +12,7 @@ import '@/styles/shell.css';
 import '@/styles/settings.css';
 import '@/styles/tasks.css';
 import '@/styles/overview.css';
+import '@/styles/records.css';
 
 const root = document.getElementById('root');
 

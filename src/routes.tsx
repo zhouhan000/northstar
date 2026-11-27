@@ -1,6 +1,8 @@
 import { createHashRouter, Link, type RouteObject } from 'react-router-dom';
 import { OverviewPage } from '@/features/overview';
 import { TasksPage } from '@/features/tasks';
+import { AcademicPage, CoursePage } from '@/features/academic';
+import { ProjectsPage, ProjectPage } from '@/features/projects';
 import { SettingsPage } from '@/features/settings';
 import { RecoverPage } from '@/features/recover';
 import { AppShell } from '@/ui/layout/AppShell';
@@ -126,7 +128,11 @@ export function createAppRouter() {
   const modules: RouteObject[] = moduleLinks.map(({ path }, index) => ({
     path,
     element:
-      path === '/' ? (
+      path === '/projects' ? (
+        <ProjectsPage />
+      ) : path === '/academic' ? (
+        <AcademicPage />
+      ) : path === '/' ? (
         <OverviewPage />
       ) : (
         <Placeholder module={moduleContent[index]!} />
@@ -136,11 +142,11 @@ export function createAppRouter() {
     ...modules,
     {
       path: '/academic/:courseId',
-      element: <Placeholder module={moduleContent[1]} />,
+      element: <CoursePage />,
     },
     {
       path: '/projects/:projectId',
-      element: <Placeholder module={moduleContent[2]} />,
+      element: <ProjectPage />,
     },
     ...['/career/skills', '/career/roles/:roleId', '/career/applications'].map(
       (path) => ({

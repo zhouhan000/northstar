@@ -19,7 +19,16 @@ interface CommandContext {
 }
 
 export type CommandResult =
-  | { kind: 'ok'; data: AppData; restore?: UndoEntry['restore'] }
+  | {
+      kind: 'ok';
+      data: AppData;
+      restore?: UndoEntry['restore'];
+      evidenceChanges?: readonly {
+        skillId: string;
+        before: number;
+        after: number;
+      }[];
+    }
   | { kind: 'invalid'; issues: readonly Issue[] };
 
 export type DataCommand = (

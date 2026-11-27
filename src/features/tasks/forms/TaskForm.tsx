@@ -27,15 +27,18 @@ export function taskPath(id: string) {
 
 export function TaskForm({
   task,
+  defaults,
   onClose,
 }: {
   task?: Task;
+  defaults?: Partial<Task>;
   onClose: () => void;
 }) {
   const { store, notify } = useWorkspace();
   const data = useStore(store, (state) => state.data);
-  const [project, setProject] = useState(task?.projectId ?? '');
-  const [milestone, setMilestone] = useState(task?.milestoneId ?? '');
+  const initial = task ?? defaults;
+  const [project, setProject] = useState(initial?.projectId ?? '');
+  const [milestone, setMilestone] = useState(initial?.milestoneId ?? '');
   const [dirty, setDirty] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [completed, setCompleted] = useState<Task>();
@@ -186,7 +189,7 @@ export function TaskForm({
               {...attrs}
               data-autofocus
               name="title"
-              defaultValue={task?.title}
+              defaultValue={initial?.title}
               required
             />
           )}
@@ -197,7 +200,7 @@ export function TaskForm({
               <Select
                 {...attrs}
                 name="priority"
-                defaultValue={task?.priority ?? 2}
+                defaultValue={initial?.priority ?? 2}
               >
                 {Object.entries(priorityLabels).map(([value, label]) => (
                   <option key={value} value={value}>
@@ -212,17 +215,24 @@ export function TaskForm({
               <DateInput
                 {...attrs}
                 name="dueDate"
-                defaultValue={task?.dueDate}
+                defaultValue={initial?.dueDate}
               />
             )}
           </Field>
         </div>
-        <details className="task-details" open={task ? true : undefined}>
+        <details
+          className="task-details"
+          open={task || defaults ? true : undefined}
+        >
           <summary>任务详情与关联</summary>
           <div className="stack">
             <Field label="备注">
               {(attrs) => (
-                <Textarea {...attrs} name="notes" defaultValue={task?.notes} />
+                <Textarea
+                  {...attrs}
+                  name="notes"
+                  defaultValue={initial?.notes}
+                />
               )}
             </Field>
             <div className="field-pair">
@@ -234,7 +244,7 @@ export function TaskForm({
                     min={1}
                     step={1}
                     name="estimateMin"
-                    defaultValue={task?.estimateMin}
+                    defaultValue={initial?.estimateMin}
                   />
                 )}
               </Field>
@@ -243,7 +253,7 @@ export function TaskForm({
                   <Select
                     {...attrs}
                     name="status"
-                    defaultValue={task?.status ?? 'todo'}
+                    defaultValue={initial?.status ?? 'todo'}
                   >
                     {Object.entries(statusLabels).map(([value, label]) => (
                       <option key={value} value={value}>
@@ -258,7 +268,7 @@ export function TaskForm({
                   <Select
                     {...attrs}
                     name="area"
-                    defaultValue={task?.area ?? ''}
+                    defaultValue={initial?.area ?? ''}
                   >
                     <option value="">按关联判断</option>
                     {Object.entries(areaLabels).map(([value, label]) => (
@@ -274,7 +284,7 @@ export function TaskForm({
                   <Select
                     {...attrs}
                     name="kind"
-                    defaultValue={task?.kind ?? 'general'}
+                    defaultValue={initial?.kind ?? 'general'}
                   >
                     <option value="general">普通任务</option>
                     <option value="review">复习任务</option>
@@ -287,7 +297,7 @@ export function TaskForm({
                     <Select
                       {...attrs}
                       name={key}
-                      defaultValue={task?.[key] ?? ''}
+                      defaultValue={initial?.[key] ?? ''}
                     >
                       <option value="">
                         {items.length ? '不关联' : '暂无可关联记录'}
@@ -358,7 +368,7 @@ export function TaskForm({
                       key={id}
                       name="skillIds"
                       value={id}
-                      defaultChecked={task?.skillIds.includes(id)}
+                      defaultChecked={initial?.skillIds?.includes(id)}
                     >
                       {name}
                     </Checkbox>
