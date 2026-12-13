@@ -129,7 +129,7 @@ export function OverviewPage() {
               to="/settings"
               aria-label="调整考试期设置"
             >
-              调整设置
+              调整考试期设置
             </Link>
           }
         >

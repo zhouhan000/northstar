@@ -142,7 +142,7 @@ export function Phase4Status({ model }: { model: Model }) {
                 to="/academic"
                 aria-label="打开学业"
               >
-                查看学业
+                打开学业
               </Link>,
             ],
           },
@@ -166,7 +166,7 @@ export function Phase4Status({ model }: { model: Model }) {
                 to="/projects"
                 aria-label="打开项目"
               >
-                查看项目
+                打开项目
               </Link>,
             ],
           },

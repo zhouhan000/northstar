@@ -187,6 +187,8 @@ test('axis switches to 90 days, opens a source and exposes equivalent ordered ev
       name: /个聚合节点/,
     })[0]!;
     fireEvent.focus(cluster);
+    fireEvent.keyDown(cluster, { key: 'Tab' });
+    expect(axis.querySelector('.axis-group__source')).toHaveFocus();
     expect(cluster).toHaveAttribute('aria-expanded', 'true');
     expect(
       within(axis).getByRole('heading', { name: /个相邻节点/ }),

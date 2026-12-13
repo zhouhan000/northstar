@@ -53,6 +53,21 @@ export function TasksPage() {
   const [params, setParams] = useSearchParams();
   const source = params.get('task');
   const weekly = params.get('week') === '1';
+  const [taskLimit, showTasks] = useState(24),
+    [timeLimit, showTime] = useState(24);
+  const logs = useMemo(
+    () =>
+      [...data.timeLogs].sort(
+        (a, b) =>
+          b.date.localeCompare(a.date) ||
+          b.createdAt.localeCompare(a.createdAt),
+      ),
+    [data.timeLogs],
+  );
+  const titles = useMemo(
+    () => new Map(data.tasks.map((t) => [t.id, t.title])),
+    [data.tasks],
+  );
   const [filters, setFilters] = useState(defaults);
   const [edit, setEdit] = useState<{ task?: Task }>();
   const { complete, remove, record, timeDialog } = useTaskActions();
@@ -134,9 +149,11 @@ export function TasksPage() {
     });
 
   const update = (key: Filter, value: string) => {
+    showTasks(24);
     setFilters((previous) => ({ ...previous, [key]: value }));
   };
   const clear = () => {
+    showTasks(24);
     setFilters(defaults);
     setParams({});
   };
@@ -224,7 +241,7 @@ export function TasksPage() {
           </EmptyState>
         ) : (
           <ul className="task-ledger">
-            {tasks.map((task) => {
+            {tasks.slice(0, taskLimit).map((task) => {
               const score = scores.get(task.id);
               const project = data.projects.find(
                 ({ id }) => id === task.projectId,
@@ -321,6 +338,11 @@ export function TasksPage() {
             })}
           </ul>
         )}
+        {tasks.length > taskLimit && (
+          <Button variant="secondary" onClick={() => showTasks((n) => n + 24)}>
+            查看更多任务（已显示 {taskLimit} / {tasks.length}）
+          </Button>
+        )}
       </section>
       <section className="stack tasks-section" aria-labelledby="time-heading">
         <div className="section-bar">
@@ -352,35 +374,33 @@ export function TasksPage() {
         )}
         {data.timeLogs.length > 0 && (
           <ul className="time-ledger">
-            {[...data.timeLogs]
-              .sort(
-                (a, b) =>
-                  b.date.localeCompare(a.date) ||
-                  b.createdAt.localeCompare(a.createdAt),
-              )
-              .map((log) => (
-                <li key={log.id}>
-                  <div>
-                    <strong>{timeCategories[log.category]}</strong>
-                    <p className="small muted">
-                      <time dateTime={log.date}>{log.date}</time>
-                      {' · '}
-                      {data.tasks.find(({ id }) => id === log.taskId)?.title ??
-                        '未关联任务'}
-                    </p>
-                    {log.note && <p>{log.note}</p>}
-                  </div>
-                  <span>{log.minutes} 分钟</span>
-                  <Button
-                    variant="text"
-                    className="error-text"
-                    onClick={() => remove('timeLogs', log.id, '')}
-                  >
-                    删除用时
-                  </Button>
-                </li>
-              ))}
+            {logs.slice(0, timeLimit).map((log) => (
+              <li key={log.id}>
+                <div>
+                  <strong>{timeCategories[log.category]}</strong>
+                  <p className="small muted">
+                    <time dateTime={log.date}>{log.date}</time>
+                    {' · '}
+                    {titles.get(log.taskId ?? '') ?? '未关联任务'}
+                  </p>
+                  {log.note && <p>{log.note}</p>}
+                </div>
+                <span>{log.minutes} 分钟</span>
+                <Button
+                  variant="text"
+                  className="error-text"
+                  onClick={() => remove('timeLogs', log.id, '')}
+                >
+                  删除用时
+                </Button>
+              </li>
+            ))}
           </ul>
+        )}
+        {logs.length > timeLimit && (
+          <Button variant="secondary" onClick={() => showTime((n) => n + 24)}>
+            查看更多工时（已显示 {timeLimit} / {logs.length}）
+          </Button>
         )}
       </section>
       {edit && <TaskForm task={edit.task} onClose={() => setEdit(undefined)} />}

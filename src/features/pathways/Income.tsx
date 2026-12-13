@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useRef, useState, useLayoutEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useWorkspace } from '@/ui/workspace';
 import { useStore, useToday } from '@/store';
@@ -130,7 +130,7 @@ function BandMeter({
         目标区间 {band.min}–{band.max} {unit}
       </p>
       {value === null ? (
-        <p>尚无收入记录</p>
+        <p>{unit === '小时' ? '本周尚无副业工时记录' : '尚无收入记录'}</p>
       ) : (
         <>
           <svg viewBox="0 0 300 28" width="100%" aria-hidden="true">
@@ -173,6 +173,18 @@ export function TimeBar({
   label: string;
 }) {
   const id = useId();
+  const bar = useRef<SVGSVGElement>(null);
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const measure = () => setWidth(el.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [time.total]);
   const rows = Object.entries(time.byCategory);
   return (
     <div>
@@ -183,7 +195,7 @@ export function TimeBar({
         <p className="muted">尚无工时记录。</p>
       ) : (
         <>
-          <svg width="100%" height="22" aria-hidden="true">
+          <svg ref={bar} width="100%" height="22" aria-hidden="true">
             <defs>
               {['var(--paper)', 'var(--ochre-tint)'].map((color, i) => (
                 <pattern
@@ -225,7 +237,7 @@ export function TimeBar({
             ))}
             {rows.map(
               ([k, n], idx) =>
-                n / time.total >= 0.22 && (
+                (n / time.total) * width >= 56 && (
                   <text
                     key={k}
                     x={
@@ -308,7 +320,7 @@ export function Income() {
               unit="元"
             />
             <BandMeter
-              value={m.week}
+              value={m.week || null}
               band={m.hourBand}
               title="本周副业工时"
               unit="小时"

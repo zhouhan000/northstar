@@ -139,7 +139,7 @@ export function BottomNav({ onQuick }: { onQuick: () => void }) {
     <>
       <div className="mobile-dock">
         <div className="mobile-dock__actions">
-          <Button className="quick-float" onClick={onQuick}>
+          <Button variant="secondary" className="quick-float" onClick={onQuick}>
             快速添加
           </Button>
         </div>

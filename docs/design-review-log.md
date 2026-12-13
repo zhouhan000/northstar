@@ -108,3 +108,24 @@ Impeccable 4.11.0 context、源码 detect 退出 0，Career / Income 渲染检�
 
 ## 2026-12-13 阶段 6
 手动源码 detect 0，复盘 URL detect 2 仅 cream-palette，按原规范保留。D:/Projects/NORTHSTAR-backup/design-e9a7fd431fc240998dd9dd2185066cf5。独立视觉复核通过，采纳两项建议，宽屏三栏复盘、手机工时表保留列标题并紧凑排列，补拍平板。
+
+## 2026-12-13 阶段 7 设计复核
+
+项目内 Impeccable 4.11.0、Engine 0.1.30 手动执行 context、detect --json src 与八个本机预览地址。源码扫描退出 0。页面扫描均退出 2，仅报告 cream-palette。依据 DESIGN_BRIEF §3 保留暖纸色 #f1ede3。未调整 Hooks。
+
+首轮独立评审发现无工时仍有区间标记、手机复盘两处主操作。移除空标记并给出文字说明，快速添加改为次按钮。第二轮复核通过。工时标签按实际像素空间显示，避免窄列挤压。北轴聚合支持 Tab 进入来源，继续编辑后不再通过下一帧移动焦点。长行和表单在窄屏堆叠，空状态保留下一步提示。
+
+证据目录 D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969。按 DESIGN_BRIEF §9 复核如下。
+
+- [x] 1. 手机复盘定稿为唯一主按钮，北轴作为总览重点。
+- [x] 2. 颜色令牌扫描通过。独立复算 13 组，文字最低 5.00，边界最低 3.41。
+- [x] 3. 总览大数字不超过两个。
+- [x] 4. 台账与分区保留，不平铺等权卡片。
+- [x] 5. 副业空数据只显示说明。七宽复测通过。
+- [x] 6. 三种本地字体，中文正体与表格数字。
+- [x] 7. 完成、逾期、证据和轴节点使用文字或形状辅助。
+- [x] 8. 焦点环抽查、纯键盘流程和草稿恢复通过。
+- [x] 9. 375 宽触控至少 44px，未发现横向溢出。
+- [x] 10. 未发现渐变、阴影和装饰箭头。圆形标记的 50% 用于形状编码，控件圆角使用令牌。
+
+[桌面总览](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/1280-overview.png) · [手机总览](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-overview.png) · [手机副业](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-income.png) · [手机复盘](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-review.png)

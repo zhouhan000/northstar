@@ -58,6 +58,15 @@ export function Dialog({
   }, [returnFocusTo]);
   useLayoutEffect(() => {
     if (confirmingExit) confirmButton.current?.querySelector('button')?.focus();
+    else if (
+      ref.current?.open &&
+      !ref.current.contains(document.activeElement)
+    ) {
+      const target =
+        ref.current.querySelector<HTMLElement>('[data-autofocus]') ??
+        ref.current.querySelector<HTMLElement>('h2');
+      target?.focus({ preventScroll: true });
+    }
   }, [confirmingExit]);
 
   function requestClose() {
@@ -149,13 +158,6 @@ export function Dialog({
                 variant="secondary"
                 onClick={() => {
                   setConfirmingExit(false);
-                  requestAnimationFrame(() => {
-                    const target =
-                      ref.current?.querySelector<HTMLElement>(
-                        '[data-autofocus]',
-                      ) ?? ref.current?.querySelector<HTMLElement>('h2');
-                    target?.focus({ preventScroll: true });
-                  });
                 }}
               >
                 继续编辑

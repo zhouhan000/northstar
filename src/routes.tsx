@@ -12,9 +12,21 @@ import { Banner, Button, EmptyState } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
 import { useStore } from '@/store';
 
-import { Career } from './features/pathways/Career';
-import { Income } from './features/pathways/Income';
-import { Review } from './features/review/Review';
+import { lazy, Suspense } from 'react';
+const Career = lazy(async () => ({
+  default: (await import('./features/pathways/Career')).Career,
+}));
+const Income = lazy(async () => ({
+  default: (await import('./features/pathways/Income')).Income,
+}));
+const Review = lazy(async () => ({
+  default: (await import('./features/review/Review')).Review,
+}));
+const Page = ({ component: Component }: { component: typeof Career }) => (
+  <Suspense fallback={<p role="status">正在打开页面…</p>}>
+    <Component />
+  </Suspense>
+);
 function NotFound() {
   return (
     <>
@@ -66,9 +78,9 @@ export function createAppRouter() {
     path,
     element:
       path === '/career' ? (
-        <Career />
+        <Page component={Career} />
       ) : path === '/income' ? (
-        <Income />
+        <Page component={Income} />
       ) : path === '/projects' ? (
         <ProjectsPage />
       ) : path === '/academic' ? (
@@ -76,7 +88,7 @@ export function createAppRouter() {
       ) : path === '/' ? (
         <OverviewPage />
       ) : (
-        <Review />
+        <Page component={Review} />
       ),
   }));
   const children: RouteObject[] = [
@@ -92,12 +104,12 @@ export function createAppRouter() {
     ...['/career/skills', '/career/roles/:roleId', '/career/applications'].map(
       (path) => ({
         path,
-        element: <Career />,
+        element: <Page component={Career} />,
       }),
     ),
     {
       path: '/review/:weekStart',
-      element: <Review />,
+      element: <Page component={Review} />,
     },
     { path: '/tasks', element: <TasksPage /> },
     { path: '/settings', element: <SettingsPage /> },

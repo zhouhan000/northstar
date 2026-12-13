@@ -128,6 +128,16 @@ export function NorthAxis({
     className?: string,
     onKeyDown?: (event: KeyboardEvent) => void,
   ) {
+    const short = Array.from(event.title);
+    const visible =
+      short.slice(0, 14).join('') + (short.length > 14 ? '…' : '');
+    const label =
+      className === 'axis-node'
+        ? shortDate(event.date) + ' ' + visible + '，' + eventLabel(event)
+        : eventLabel(event) +
+          (className === 'axis-list__source' && event.date < today
+            ? ' · 已逾期'
+            : '');
     const source =
       event.kind === 'application' || event.kind === 'interview'
         ? '/career/applications?application=' +
@@ -143,7 +153,7 @@ export function NorthAxis({
       <Link
         className={className}
         to={source}
-        aria-label={eventLabel(event)}
+        aria-label={label}
         title={event.title}
         onKeyDown={onKeyDown}
       >
@@ -153,7 +163,7 @@ export function NorthAxis({
       <button
         type="button"
         className={className}
-        aria-label={eventLabel(event)}
+        aria-label={label}
         title={event.title}
         onKeyDown={onKeyDown}
         onClick={() => setSelectedGoal(event.id)}
@@ -181,11 +191,11 @@ export function NorthAxis({
         {link(
           event,
           <>
-            <span>{event.title}</span>
-            <small>
-              {kindNames[event.kind]}
+            <small>{kindNames[event.kind]}：</small>
+            <span>
+              {event.title}
               {event.date < today ? ' · 已逾期' : ''}
-            </small>
+            </span>
           </>,
           'axis-list__source',
         )}
@@ -396,7 +406,7 @@ export function NorthAxis({
                         expanded === index ? `${id}-group` : undefined
                       }
                       aria-expanded={expanded === index}
-                      aria-label={`${group.events.length} 个聚合节点，自 ${event.date}`}
+                      aria-label={`${shortDate(event.date)} +${group.events.length}，${group.events.length} 个聚合节点，自 ${event.date}`}
                       onFocus={(event) => {
                         if (returning.current) return;
                         groupOpener.current = event.currentTarget;
