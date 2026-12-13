@@ -213,3 +213,23 @@ it('Tag, EmptyState, Ledger and Numeral retain text, headers and actionable empt
   await user.click(screen.getByRole('button', { name: '查看设置' }));
   expect(action).toHaveBeenCalledOnce();
 });
+
+it('AT-A11Y-04 FR-CA-09: child cancel preserves both dialogs and the interview draft', () => {
+  const outer = vi.fn(),
+    inner = vi.fn();
+  render(
+    <Sheet title="投递详情" onClose={outer}>
+      <Dialog title="编辑面试" dirty onClose={inner}>
+        <input aria-label="轮次" defaultValue="初试" />
+      </Dialog>
+    </Sheet>,
+  );
+  fireEvent(
+    screen.getByRole('dialog', { name: '编辑面试' }),
+    new Event('cancel', { cancelable: true, bubbles: true }),
+  );
+  expect(outer).not.toHaveBeenCalled();
+  expect(inner).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByText('继续编辑'));
+  expect(screen.getByLabelText('轮次')).toHaveValue('初试');
+});

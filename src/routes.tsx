@@ -12,6 +12,8 @@ import { Banner, Button, EmptyState } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
 import { useStore } from '@/store';
 
+import { Career } from './features/pathways/Career';
+import { Income } from './features/pathways/Income';
 const moduleContent = [
   {
     title: 'Overview',
@@ -128,7 +130,11 @@ export function createAppRouter() {
   const modules: RouteObject[] = moduleLinks.map(({ path }, index) => ({
     path,
     element:
-      path === '/projects' ? (
+      path === '/career' ? (
+        <Career />
+      ) : path === '/income' ? (
+        <Income />
+      ) : path === '/projects' ? (
         <ProjectsPage />
       ) : path === '/academic' ? (
         <AcademicPage />
@@ -151,7 +157,7 @@ export function createAppRouter() {
     ...['/career/skills', '/career/roles/:roleId', '/career/applications'].map(
       (path) => ({
         path,
-        element: <Placeholder module={moduleContent[3]} />,
+        element: <Career />,
       }),
     ),
     {

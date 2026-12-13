@@ -68,3 +68,9 @@
 - 第二轮追加发现与关闭：工程发现知识点、错题、里程碑三处内存更新后提前称“已保存”的 P2，源码检查点 `25ff83b1564646c7b229d1b07006ec59b26d5c2a` 仅将三字符串改为“已更新”。完整第二轮与该最小差异复核分别留证，不声称另跑第三轮完整评分。
 - 最终门槛：三字符串修改后的 `npm run check` 退出 0（类型、零警告 Lint、85 项 Vitest、41 项 Node、构建）；另行 `npm run test -- --run` 退出 0，覆盖率 domain 99.36%、data 97.17%。初始 JS gzip 合计 170.73 kB。原阶段 0–3 测试未回退，未改原 data、Store、undo、priority、exams 和 lockfile。
 - 交付与限制：完整验收矩阵、未解决 P3、阶段 5/6/7 DEFERRED 见 [阶段 4 验收记录](PHASE_4_ACCEPTANCE.md)。三代理两轮原文归档在 `docs/phase-4-reviews/`；项目外证据保留原始失败初试、修正说明、截图、脚本及退出码。交付目录的 DELIVERY.md、FILES.tsv、SHA256SUMS 记录实际最终 SHA 和包校验；不在规格中嵌入自引用摘要。
+
+## 阶段 5 — 完成（2026-12-13）
+- Career 岗位、技能证据、投递与面试，Income 方向、想法转项目、订单与工时，Overview 与北轴已接入。FX-A 的 3 月 10 日投递在 90 天外，放在轴下单独的范围外列表。
+- npm run check 通过（86 Vitest、44 Node）。阶段 4 基线的排序测试因视图使用系统时钟失败，改为沿用 store 注入时钟，原测试、公式未改。
+- 浏览器实测 AT-CAR-01–11、AT-INC-01–07、AT-OV-07/08/09 相关路径，结合领域测试覆盖。AT-PRJ-05 SQL 证据回落、AT-EDGE-06 重复要求拒绝实测。AT-CAR-02 的周复盘展示随阶段 6 补验。
+- 证据 D:/Projects/NORTHSTAR-backup/p5test-152d7fa337644adb94fde9c8ae1688fc（51 断言、19 图），D:/Projects/NORTHSTAR-backup/p5focus-c85b5d1afe9e4222a4df812a8d90b46a（面试焦点与撤销）。前两次脚本将链接误当按钮、路由切换前读取文本，改定位和等待后重测。独立工程、视觉、浏览器各两轮，面试草稿及撤销问题已复测关闭。

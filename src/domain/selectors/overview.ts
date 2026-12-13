@@ -9,6 +9,7 @@ import { addDays } from '../dates.ts';
 import { academicModel, courseProgress } from './academic.ts';
 import { projectsModel } from './projects.ts';
 
+import { roleMatch, funnel, incomeMonthStats } from './pathways.ts';
 export function overviewModel(data: AppData, today: string) {
   const academic = academicModel(data, today, false);
   const next = academic.exam.next;
@@ -31,6 +32,11 @@ export function overviewModel(data: AppData, today: string) {
       };
     });
   return {
+    career: data.roles
+      .filter((r) => r.status === 'watching')
+      .map((r) => roleMatch(data, r)),
+    funnel: funnel(data),
+    income: incomeMonthStats(data, today),
     exam: academic.exam,
     nextExam: next
       ? { ...next, review: courseProgress(data, next.course.id).review }

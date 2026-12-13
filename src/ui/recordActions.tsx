@@ -12,8 +12,11 @@ export function useRecordActions() {
     id: string,
     label: string,
     removeLinkedTasks = false,
+    confirmedSkillHistory = false,
   ) {
-    const result = store.dispatch(removeEntity(key, id, { removeLinkedTasks }));
+    const result = store.dispatch(
+      removeEntity(key, id, { removeLinkedTasks, confirmedSkillHistory }),
+    );
     if (result.kind !== 'ok') {
       notify('无法删除记录。请检查关联数据或稍后重试。');
       return false;

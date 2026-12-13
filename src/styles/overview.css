@@ -248,6 +248,24 @@
   stroke: var(--ochre);
   stroke-width: var(--strong-line);
 }
+.axis-interview {
+  stroke: var(--ink);
+  fill: var(--paper);
+  stroke-width: var(--strong-line);
+}
+.axis-application {
+  fill: var(--ink);
+}
+.axis-list__application .axis-list__mark {
+  transform: rotate(45deg);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.axis-list__interview .axis-list__mark {
+  border-color: var(--ink);
+  border-radius: 50%;
+  background: var(--paper);
+}
 .axis-task {
   fill: var(--forest);
 }
@@ -354,6 +372,14 @@
 }
 .axis-legend__goal {
   border: var(--line) solid var(--ochre);
+}
+.axis-legend__application {
+  background: var(--ink);
+  transform: rotate(45deg);
+}
+.axis-legend__interview {
+  border: var(--strong-line) solid var(--ink);
+  border-radius: 50%;
 }
 .axis-legend__task {
   transform: rotate(45deg);

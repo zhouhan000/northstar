@@ -117,7 +117,10 @@ export function updateSettings(patch: Partial<Settings>): DataCommand {
 export function removeEntity(
   key: Collection,
   id: string,
-  options: { removeLinkedTasks?: boolean } = {},
+  options: {
+    removeLinkedTasks?: boolean;
+    confirmedSkillHistory?: boolean;
+  } = {},
 ): DataCommand {
   return (data, { clock }) => {
     if (!data[key].some((row) => row.id === id)) return missing(key);
@@ -137,6 +140,10 @@ export function removeEntity(
         (row) => row.applicationId !== id,
       );
     if (key === 'skills') {
+      if (options.confirmedSkillHistory)
+        next.skillChanges = next.skillChanges.filter(
+          (row) => row.skillId !== id,
+        );
       next.roles = next.roles.map((row) =>
         row.requirements.some((item) => item.skillId === id)
           ? {

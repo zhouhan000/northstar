@@ -175,10 +175,12 @@ export const OUTCOME_KIND_LABELS = {
   other: '其他',
 } as const;
 export function OutcomeEditor({
+  skillId,
   projectId,
   outcome,
   onClose,
 }: {
+  skillId?: string;
   projectId?: string;
   outcome?: Entity<'outcomes'>;
   onClose: () => void;
@@ -186,7 +188,9 @@ export function OutcomeEditor({
   const { store } = useWorkspace();
   const data = useStore(store, (s) => s.data);
   const today = useToday(data.settings.timezone);
-  const [rows, setRows] = useState(outcome?.skillClaims.length ?? 0);
+  const [rows, setRows] = useState(
+    outcome?.skillClaims.length ?? (skillId ? 1 : 0),
+  );
   const fields: EditorField[] = [
     { name: 'title', label: '成果标题', value: outcome?.title, required: true },
     {
@@ -249,7 +253,8 @@ export function OutcomeEditor({
         name: `claimSkill_${i}`,
         label: `技能声明 ${i + 1}：技能`,
         type: 'select',
-        value: outcome?.skillClaims[i]?.skillId,
+        value:
+          outcome?.skillClaims[i]?.skillId ?? (i === 0 ? skillId : undefined),
         required: true,
         options: [
           { value: '', label: '选择已有技能' },

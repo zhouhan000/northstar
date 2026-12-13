@@ -174,9 +174,31 @@ export function Phase4Status({ model }: { model: Model }) {
             key: 'career',
             cells: [
               '实习准备',
-              <span className="muted">
-                岗位匹配与投递摘要将在阶段 5 接入。
-              </span>,
+              <div className="stack">
+                {!model.career.length && <p>暂无关注中的岗位。</p>}
+                {model.career.map((m) => (
+                  <p key={m.role.id}>
+                    {m.role.name} ·{' '}
+                    {m.evidence === null
+                      ? '要求不足，暂不计算'
+                      : '证据匹配 ' +
+                        m.evidence +
+                        '% · 自评匹配 ' +
+                        m.self +
+                        '%（基于 ' +
+                        m.items.length +
+                        ' 条要求、' +
+                        m.count +
+                        ' 条成果）'}
+                  </p>
+                ))}
+                <Link className="ledger-link" to="/career/applications">
+                  {model.funnel
+                    .filter((s) => s.count)
+                    .map((s) => s.label + ' ' + s.count)
+                    .join(' · ') || '暂无投递记录'}
+                </Link>
+              </div>,
               <Link className="ledger-link" to="/career">
                 查看实习准备
               </Link>,
@@ -186,7 +208,15 @@ export function Phase4Status({ model }: { model: Model }) {
             key: 'income',
             cells: [
               '副业',
-              <span className="muted">尚未接入收入与工时摘要。</span>,
+              <span>
+                {model.income.paid.length
+                  ? '本月实收 ¥' + model.income.total
+                  : '尚无收入记录'}
+                （目标 {model.income.incomeBand.min}–
+                {model.income.incomeBand.max} 元） · 本周副业工时{' '}
+                {Number(model.income.week.toFixed(2))} 小时（预算{' '}
+                {model.income.hourBand.min}–{model.income.hourBand.max} 小时）
+              </span>,
               <Link className="ledger-link" to="/income">
                 查看副业
               </Link>,

@@ -79,6 +79,13 @@ export function NorthAxis({
     expanded === undefined ? undefined : model.groups[expanded];
 
   const showList = list || compact;
+  const beyond = events
+    .filter(
+      (e) =>
+        (e.kind === 'application' || e.kind === 'interview') &&
+        diffDays(e.date, today) > days,
+    )
+    .sort((a, b) => a.date.localeCompare(b.date));
   const futureEvents = model.events.filter(({ date }) => date >= today);
   const overdueEvents = model.events.filter(({ date }) => date < today);
 
@@ -122,13 +129,16 @@ export function NorthAxis({
     onKeyDown?: (event: KeyboardEvent) => void,
   ) {
     const source =
-      event.kind === 'task'
-        ? taskPath(event.id)
-        : event.kind === 'exam'
-          ? `/academic/${encodeURIComponent(event.id)}`
-          : event.kind === 'milestone'
-            ? `/projects/${encodeURIComponent(event.sourceId ?? '')}?tab=milestones&milestone=${encodeURIComponent(event.id)}`
-            : undefined;
+      event.kind === 'application' || event.kind === 'interview'
+        ? '/career/applications?application=' +
+          encodeURIComponent(event.sourceId ?? event.id)
+        : event.kind === 'task'
+          ? taskPath(event.id)
+          : event.kind === 'exam'
+            ? `/academic/${encodeURIComponent(event.id)}`
+            : event.kind === 'milestone'
+              ? `/projects/${encodeURIComponent(event.sourceId ?? '')}?tab=milestones&milestone=${encodeURIComponent(event.id)}`
+              : undefined;
     return source ? (
       <Link
         className={className}
@@ -331,6 +341,13 @@ export function NorthAxis({
                         r="4"
                         className="axis-milestone"
                       />
+                    ) : event.kind === 'interview' ? (
+                      <circle
+                        cx={group.x}
+                        cy="92"
+                        r="5"
+                        className="axis-interview"
+                      />
                     ) : event.kind === 'target' ? (
                       <rect
                         x={group.x - 4}
@@ -342,7 +359,11 @@ export function NorthAxis({
                     ) : (
                       <path
                         d={`M${group.x} 87 l5 5 -5 5 -5 -5 Z`}
-                        className="axis-task"
+                        className={
+                          event.kind === 'application'
+                            ? 'axis-application'
+                            : 'axis-task'
+                        }
                       />
                     )}
                   </g>
@@ -490,6 +511,14 @@ export function NorthAxis({
       {model.events.length ? (
         <div className="axis-legend small muted">
           <span>
+            <i aria-hidden="true" className="axis-legend__application" />
+            投递截止
+          </span>
+          <span>
+            <i aria-hidden="true" className="axis-legend__interview" />
+            面试
+          </span>
+          <span>
             <i aria-hidden="true" className="axis-legend__exam" />
             考试
           </span>
@@ -510,6 +539,18 @@ export function NorthAxis({
         <p className="small muted">
           这段时间内暂无节点。添加考试日期、里程碑或任务截止日期后，会出现在这里。
         </p>
+      )}
+      {beyond.length > 0 && (
+        <div className="stack">
+          <h3>范围外的投递与面试</h3>
+          <ul className="record-list">
+            {beyond.map((e) => (
+              <li key={e.kind + e.id}>
+                {link(e, eventLabel(e), 'record-back')}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
       {goal && (
         <Dialog title="目标记录" onClose={() => setSelectedGoal(undefined)}>

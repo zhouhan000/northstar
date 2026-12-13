@@ -38,6 +38,29 @@ export function buildTimelineEvents(data: AppData): AxisEvent[] {
         ? [{ id: c.id, title: c.name, date: c.examDate, kind: 'exam' as const }]
         : [],
     ),
+    ...data.applications.flatMap((a) =>
+      a.deadline
+        ? [
+            {
+              id: a.id,
+              title: a.company + ' · ' + a.roleTitle,
+              date: a.deadline,
+              kind: 'application' as const,
+            },
+          ]
+        : [],
+    ),
+    ...data.interviews.map((i) => ({
+      id: i.id,
+      title:
+        (data.applications.find((a) => a.id === i.applicationId)?.company ??
+          '') +
+        ' · ' +
+        i.round,
+      date: i.date,
+      kind: 'interview' as const,
+      sourceId: i.applicationId,
+    })),
     ...data.milestones.flatMap((m) =>
       m.status === 'todo' && m.dueDate
         ? [

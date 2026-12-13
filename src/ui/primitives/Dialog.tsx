@@ -67,6 +67,8 @@ export function Dialog({
   }
 
   function trap(event: KeyboardEvent<HTMLDialogElement>) {
+    if ((event.target as HTMLElement).closest('dialog') !== event.currentTarget)
+      return;
     if (
       submitFormId &&
       !busy &&
@@ -108,6 +110,7 @@ export function Dialog({
       className="dialog"
       aria-labelledby={label}
       onCancel={(event) => {
+        event.stopPropagation();
         event.preventDefault();
         requestClose();
       }}

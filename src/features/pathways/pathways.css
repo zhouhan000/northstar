@@ -1,0 +1,70 @@
+.path-section .record-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+.path-section .record-summary .numeral {
+  margin: 0;
+}
+.path-nav {
+  border-block-end: var(--line) solid var(--rule);
+  margin-block-start: var(--s-4);
+}
+.path-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  padding-inline: var(--s-2);
+  text-decoration: none;
+}
+.path-nav a.active {
+  border-block-end: var(--strong-line) solid var(--forest);
+  font-weight: 600;
+}
+.path-section,
+.skill-row {
+  border-block-start: var(--line) solid var(--edge);
+  padding-block: var(--s-4);
+  overflow-wrap: anywhere;
+}
+.skill-row summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-3);
+  min-block-size: var(--touch);
+  cursor: pointer;
+}
+.skill-title {
+  font-weight: 600;
+  color: var(--forest);
+}
+.skill-title::before {
+  content: '＋ ';
+  font-family: var(--font-mono);
+}
+.skill-row[open] .skill-title::before {
+  content: '− ';
+}
+.self-only {
+  color: var(--ochre);
+}
+.skill-scale {
+  display: inline-flex;
+}
+.path-section svg {
+  max-inline-size: 100%;
+}
+.path-meters {
+  display: grid;
+  gap: var(--s-6);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (width < 880px) {
+  .skill-row summary {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .path-meters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
