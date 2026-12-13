@@ -1,0 +1,46 @@
+.review-section {
+  padding-block: var(--s-5);
+  border-block-start: var(--line) solid var(--rule);
+  overflow-wrap: anywhere;
+}
+.review-nav a {
+  display: inline-flex;
+  min-block-size: var(--touch);
+  align-items: center;
+  padding-inline: var(--s-2);
+}
+.review-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s-5);
+}
+.review-pair ul {
+  padding-inline-start: var(--s-5);
+}
+.review-pair h3 {
+  margin-block-end: var(--s-2);
+}
+@media (width<640px) {
+  .review-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.review-notes {
+  display: grid;
+  gap: var(--s-4);
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (width>=1024px) {
+  .review-notes {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .review-notes textarea {
+    min-block-size: calc(4 * var(--touch));
+  }
+}
+.review-section .ledger th,
+.review-section .ledger td {
+  padding-inline: var(--s-1);
+  white-space: normal;
+}

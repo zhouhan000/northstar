@@ -42,8 +42,9 @@ export function taskTimeCategory(
   const area = task ? taskArea(task, data) : 'general';
   return area === 'general' ? 'other' : area;
 }
-export function weekTime(data: AppData, today: string) {
-  const [start, end] = weekRange(today, data.settings.weekStartsOn);
+export function weekTime(data: AppData, today: string, fixedStart?: string) {
+  const start = fixedStart ?? weekRange(today, data.settings.weekStartsOn)[0];
+  const end = addDays(start, 6);
   const byCategory = { academic: 0, tech: 0, career: 0, income: 0, other: 0 };
   const entries = data.timeLogs.filter(({ date }) =>
     isInRange(date, start, end),

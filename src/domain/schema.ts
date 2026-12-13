@@ -95,6 +95,34 @@ const requirement = z.strictObject({
 const priorityNote = z.strictObject({ id, text: title, taskId: ref });
 const skillClaim = z.strictObject({ skillId: id, level: evidence });
 
+const minutes = z.strictObject({
+  academic: count,
+  tech: count,
+  career: count,
+  income: count,
+  other: count,
+});
+export const statsSchema = z.strictObject({
+  start: dateSchema,
+  end: dateSchema,
+  completed: z.array(title),
+  projects: z.array(
+    z.strictObject({ name: title, tasks: count, milestones: count }),
+  ),
+  time: minutes,
+  previous: minutes,
+  changes: z.array(
+    z.strictObject({
+      name: title,
+      date: dateSchema,
+      from: level.nullable(),
+      to: level,
+      note: z.string(),
+    }),
+  ),
+  outcomes: z.array(title),
+  income: nonnegative.nullable(),
+});
 const snapshot = z
   .unknown()
   .superRefine((root, ctx) => {

@@ -114,11 +114,13 @@ export function EmptyState({
 
 type Column = { title: string; numeric?: boolean };
 export function Ledger({
+  stacked,
   label,
   columns,
   rows,
 }: {
   label: string;
+  stacked?: boolean;
   columns: readonly Column[];
   rows: readonly { key: string; cells: readonly ReactNode[] }[];
 }) {
@@ -126,7 +128,7 @@ export function Ledger({
     <table
       role="table"
       className="ledger"
-      data-stacked={columns.length > 2 || undefined}
+      data-stacked={(stacked ?? columns.length > 2) || undefined}
       aria-label={label}
     >
       <thead>
