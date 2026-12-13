@@ -511,6 +511,7 @@ export function createStore({
   }
 
   return {
+    clock,
     getState: () => state,
     subscribe(listener: () => void) {
       listeners.add(listener);

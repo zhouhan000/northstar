@@ -49,7 +49,7 @@ const orderKeys = ['todo', 'doing', 'done', 'dropped'];
 export function TasksPage() {
   const { store } = useWorkspace();
   const data = useStore(store, (state) => state.data);
-  const today = useToday(data.settings.timezone);
+  const today = useToday(data.settings.timezone, store.clock);
   const [params, setParams] = useSearchParams();
   const source = params.get('task');
   const weekly = params.get('week') === '1';
