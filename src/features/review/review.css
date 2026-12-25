@@ -1,13 +1,23 @@
 .review-section {
-  padding-block: var(--s-5);
-  border-block-start: var(--line) solid var(--rule);
+  padding: var(--s-5);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--rule-top);
+  border-radius: var(--r-2);
   overflow-wrap: anywhere;
 }
 .review-nav a {
   display: inline-flex;
   min-block-size: var(--touch);
   align-items: center;
-  padding-inline: var(--s-2);
+  padding-inline: var(--s-3);
+  border-radius: var(--r-1);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  text-decoration: none;
+}
+.review-nav a:hover {
+  border-color: var(--forest);
 }
 .review-pair {
   display: grid;
@@ -19,8 +29,12 @@
 }
 .review-pair h3 {
   margin-block-end: var(--s-2);
+  color: var(--forest);
 }
-@media (width<640px) {
+@media (width < 640px) {
+  .review-section {
+    padding: var(--s-4);
+  }
   .review-pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -31,7 +45,7 @@
   gap: var(--s-4);
   grid-template-columns: minmax(0, 1fr);
 }
-@media (width>=1024px) {
+@media (width >= 1024px) {
   .review-notes {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -41,6 +55,6 @@
 }
 .review-section .ledger th,
 .review-section .ledger td {
-  padding-inline: var(--s-1);
+  padding-inline: var(--s-2);
   white-space: normal;
 }

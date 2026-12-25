@@ -144,18 +144,35 @@ export function OverviewPage() {
         {model.exam.active && <NextExamPanel model={model} />}
         <div className="overview-focus stack">
           <section
-            className="focus-section stack"
+            className={
+              current
+                ? 'focus-section stack'
+                : 'focus-section focus-section--start'
+            }
             aria-labelledby="focus-heading"
           >
             <h2 id="focus-heading" ref={focusHeading} tabIndex={-1}>
               今日焦点
             </h2>
             {!current ? (
-              <EmptyState
-                action={<Button onClick={() => setForm(true)}>添加任务</Button>}
-              >
-                还没有待办任务。添加一条，今天从这里开始。
-              </EmptyState>
+              <>
+                <time className="focus-date" dateTime={today}>
+                  <span>{Number(today.slice(5, 7))} 月</span>
+                  <strong>{today.slice(8)}</strong>
+                </time>
+                <EmptyState
+                  action={
+                    <div className="actions">
+                      <Button onClick={() => setForm(true)}>
+                        <span aria-hidden="true">＋</span>添加任务
+                      </Button>
+                      <Link to="/tasks">查看全部任务</Link>
+                    </div>
+                  }
+                >
+                  还没有待办任务。今天想先做什么？
+                </EmptyState>
+              </>
             ) : (
               <>
                 <div className="focus-task">
@@ -217,6 +234,9 @@ export function OverviewPage() {
               </>
             )}
           </section>
+        </div>
+        {!model.exam.active && <NextExamPanel model={model} />}
+        {current && (
           <section
             className="focus-candidates stack"
             aria-labelledby="candidates-heading"
@@ -245,15 +265,10 @@ export function OverviewPage() {
                 ))}
               </ol>
             ) : (
-              <p className="small muted">
-                {current
-                  ? '当前没有其他候选。'
-                  : '添加待办任务后，候选会按优先级排列。'}
-              </p>
+              <p className="small muted">当前没有其他候选。</p>
             )}
           </section>
-        </div>
-        {!model.exam.active && <NextExamPanel model={model} />}
+        )}
       </div>
       <NorthAxis
         today={today}

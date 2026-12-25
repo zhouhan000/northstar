@@ -20,8 +20,19 @@ type Item = { path: string; title: string; cue?: string };
 export function Brand({ link = true }: { link?: boolean }) {
   const wordmark = (
     <>
-      <svg aria-hidden="true" viewBox="0 0 20 24" fill="currentColor">
-        <path d="M10 2 15 9H11.4V22H8.6V9H5Z" />
+      <svg aria-hidden="true" viewBox="0 0 28 28" fill="none">
+        <circle
+          cx="14"
+          cy="14"
+          r="11.5"
+          stroke="currentColor"
+          strokeOpacity="0.38"
+          strokeWidth="1.2"
+        />
+        <path
+          d="M14 2 16.3 11.7 26 14 16.3 16.3 14 26 11.7 16.3 2 14 11.7 11.7Z"
+          fill="currentColor"
+        />
       </svg>
       <span lang="en">NORTHSTAR</span>
     </>
@@ -32,6 +43,35 @@ export function Brand({ link = true }: { link?: boolean }) {
     </Link>
   ) : (
     <div className="brand">{wordmark}</div>
+  );
+}
+
+const navPaths: Record<string, string> = {
+  '/': 'M3 3h7v10H3z M14 3h7v6h-7z M3 17h7v4H3z M14 13h7v8h-7z',
+  '/academic': 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14',
+  '/projects': 'M3 5h7l2 3h9v12H3z M3 11h18',
+  '/career': 'M3 7h18v13H3z M8 7V4h8v3 M3 12q9 4 18 0 M12 13v3',
+  '/income': 'M3 4v16h18 M7 15l5-6 3 3 6-8 M16 4h5v5',
+  '/review': 'M6 3v4 M18 3v4 M3 5h18v16H3z M3 10h18 M9 15l2 2 4-4',
+  '/tasks': 'M3 6l2 2 3-4 M11 6h10 M3 13l2 2 3-4 M11 13h10 M11 20h10 M4 20h2',
+  '/settings':
+    'M3 7h5m4 0h9 M3 17h10m4 0h4 M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0 M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
+  more: 'M4 12h1m6 0h1m6 0h1',
+};
+function NavIcon({ path }: { path: string }) {
+  return (
+    <svg
+      className="nav-icon"
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d={navPaths[path]} />
+    </svg>
   );
 }
 
@@ -47,10 +87,16 @@ function MenuLinks({
       key={item.path}
       to={item.path}
       end={item.path === '/'}
-      lang={item.cue ? 'en' : undefined}
+
       onClick={onClick}
     >
-      {item.title}
+      <NavIcon path={item.path} />
+      <span>{item.cue ?? item.title}</span>
+      {item.cue && (
+        <span className="nav-english" lang="en">
+          {item.path === '/review' ? 'Review' : item.title}
+        </span>
+      )}
     </NavLink>
   ));
 }
@@ -153,6 +199,7 @@ export function BottomNav({ onQuick }: { onQuick: () => void }) {
             className={moreActive ? 'is-current' : undefined}
             onClick={() => setMore(true)}
           >
+            <NavIcon path="more" />
             更多
           </button>
         </nav>

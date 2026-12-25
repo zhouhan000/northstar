@@ -119,6 +119,7 @@ export function AppShell() {
         ref={main}
         tabIndex={-1}
         className="workspace-main"
+        data-area={pathname.split('/')[1]}
       >
         {phase === 'ready' && (
           <>

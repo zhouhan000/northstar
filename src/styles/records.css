@@ -1,5 +1,5 @@
 .module-content {
-  margin-block-start: var(--s-6);
+  margin-block-start: 0;
 }
 .record-filter {
   max-inline-size: calc(12 * var(--s-5));
@@ -8,19 +8,26 @@
   display: inline-flex;
   align-items: center;
   min-block-size: var(--touch);
-  margin-block-end: var(--s-3);
+  margin-block-end: var(--s-2);
+  color: var(--cobalt);
+  font-size: var(--t-small);
 }
 .record-summary {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-3) var(--s-6);
-  padding-block: var(--s-4);
-  border-block-end: var(--line) solid var(--rule);
+  padding: var(--s-4);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--rule-top);
+  border-radius: var(--r-2);
 }
 .record-list {
   list-style: none;
   padding: 0;
   margin: 0;
+  display: grid;
+  gap: var(--s-2);
 }
 .record-list > li {
   display: flex;
@@ -28,8 +35,10 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--s-3);
-  padding-block: var(--s-4);
-  border-block-start: var(--line) solid var(--rule);
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-1);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
   overflow-wrap: anywhere;
 }
 .record-list > li.stack {
@@ -48,7 +57,7 @@
   min-inline-size: 0;
 }
 .record-danger {
-  margin-block-start: var(--s-7);
+  margin-block-start: var(--s-6);
   padding-block-start: var(--s-5);
   border-block-start: var(--line) solid var(--rule);
 }
@@ -63,6 +72,12 @@
   inline-size: fit-content;
   max-inline-size: 100%;
 }
+.module-content .ledger {
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  border-radius: var(--r-2);
+  overflow: hidden;
+}
 .module-content .ledger td {
   overflow-wrap: anywhere;
 }
@@ -74,15 +89,14 @@
   min-inline-size: var(--touch);
 }
 @media (width < 640px) {
-  .module-content {
-    margin-block-start: var(--s-5);
-  }
   .record-summary {
     display: grid;
     gap: var(--s-2);
+    padding: var(--s-4);
   }
   .record-list > li {
     align-items: stretch;
+    padding: var(--s-3);
   }
   .module-content .ledger td > :last-child:not(a) {
     min-inline-size: 0;

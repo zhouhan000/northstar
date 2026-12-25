@@ -226,11 +226,11 @@ export function TimeBar({
                 height="22"
                 fill={
                   [
-                    'var(--ink)',
+                    'var(--academic)',
                     'var(--forest)',
                     'url(#' + id + '0)',
                     'url(#' + id + '1)',
-                    'var(--rule)',
+                    'var(--edge)',
                   ][i]
                 }
               />

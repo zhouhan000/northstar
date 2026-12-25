@@ -2,12 +2,21 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: var(--s-3);
+  padding: var(--s-4);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  border-radius: var(--r-2);
 }
 .tasks-section {
   min-inline-size: 0;
+  padding: var(--s-5);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  box-shadow: inset 0 1px 0 var(--rule-top);
+  border-radius: var(--r-2);
 }
 .tasks-section + .tasks-section {
-  margin-block-start: var(--s-4);
+  margin-block-start: var(--s-2);
 }
 .task-ledger,
 .time-ledger,
@@ -17,7 +26,7 @@
 }
 .task-ledger,
 .time-ledger {
-  border-block-start: var(--strong-line) solid var(--ink);
+  border-block-start: var(--line) solid var(--rule);
 }
 .task-row {
   display: grid;
@@ -57,29 +66,75 @@
   color: var(--brick);
 }
 .task-score {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
 }
 .task-details > summary {
   display: list-item;
   min-height: var(--touch);
   align-content: center;
-  color: var(--forest);
+  color: var(--cobalt);
   cursor: pointer;
 }
+
+/* BR-01 Visual Score Weight Spectrum + Breakdown Pills */
+.task-reasons-wrap {
+  display: grid;
+  gap: var(--s-2);
+}
+.score-spectrum {
+  display: flex;
+  gap: 3px;
+  block-size: 7px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: rgba(142, 171, 222, 0.1);
+}
+.score-spectrum__seg {
+  block-size: 100%;
+  border-radius: 2px;
+  transition: width 300ms var(--motion-ease);
+}
+.score-spectrum__seg--urgency {
+  background: var(--brick);
+}
+.score-spectrum__seg--importance {
+  background: var(--academic);
+}
+.score-spectrum__seg--exam {
+  background: var(--forest);
+}
+.score-spectrum__seg--momentum {
+  background: var(--cobalt);
+}
 .task-reasons {
-  max-inline-size: var(--text-measure);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
 }
 .task-reasons li {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--s-3);
-  padding: var(--s-1) 0;
-  border-block-end: var(--line) solid var(--rule);
-  font-size: var(--t-small);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: 4px 10px;
+  border-radius: var(--r-1);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--rule);
+  font-size: var(--t-caption);
+  color: var(--ink-muted);
 }
 .task-reasons li span:last-child {
-  color: var(--forest);
+  font-family: var(--font-mono);
+  color: var(--ink);
   font-weight: 600;
+}
+.task-reason--exam span:last-child {
+  color: var(--forest);
+}
+.task-reason--neg span:last-child {
+  color: var(--brick);
+}
+.task-reason--momentum span:last-child {
+  color: var(--cobalt);
 }
 .skill-options {
   display: grid;
@@ -112,24 +167,28 @@
 }
 .time-totals dd {
   font-weight: 600;
+  font-family: var(--font-mono);
+  color: var(--forest);
 }
 .toast {
   overflow-wrap: anywhere;
 }
 .toast a,
 .toast .toast-action {
-  color: var(--paper);
+  color: var(--forest);
   min-height: var(--touch);
   display: inline-flex;
   align-items: center;
+  font-weight: 700;
 }
 .toast .toast-action:hover {
-  color: var(--forest);
+  color: var(--forest-hover);
+  background: var(--forest-tint);
 }
 .toast :focus-visible {
-  outline-color: var(--paper);
+  outline-color: var(--forest);
 }
-@media (width<1024px) {
+@media (width < 1024px) {
   .task-filters {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -137,12 +196,16 @@
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
   }
   .task-row__actions {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
   }
 }
-@media (width<640px) {
+@media (width < 640px) {
+  .tasks-section {
+    padding: var(--s-4);
+  }
   .task-filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: var(--s-3);
   }
   .task-row {
     grid-template-columns: minmax(0, 1fr);

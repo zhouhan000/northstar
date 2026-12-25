@@ -208,9 +208,7 @@ export function NorthAxis({
       <div className="axis-head">
         <div className="section-heading">
           <h2 id="north-axis-title">北轴</h2>
-          <p className="small muted">
-            从今天到下一步。查看考试、里程碑、目标日期与任务截止。
-          </p>
+          <p className="small muted">考试、里程碑与任务截止日</p>
         </div>
         <div className="axis-controls">
           <Segmented
@@ -256,7 +254,7 @@ export function NorthAxis({
       <div ref={widthProbe} className="axis-measure">
         {!showList && (
           <div
-            className={`axis-board ${drawing ? 'axis-board--draw' : ''}`}
+            className={`axis-board ${model.events.length ? '' : 'axis-board--empty'} ${drawing ? 'axis-board--draw' : ''}`}
             aria-label="北轴横向时间线"
             style={
               { '--axis-label-width': `${model.labelWidth}px` } as CSSProperties
@@ -265,7 +263,9 @@ export function NorthAxis({
             <svg
               className="axis-graphic"
               aria-hidden="true"
-              viewBox={`0 0 ${width} 196`}
+              viewBox={
+                model.events.length ? `0 0 ${width} 196` : `0 32 ${width} 100`
+              }
               preserveAspectRatio="none"
             >
               <defs>
@@ -289,6 +289,39 @@ export function NorthAxis({
                   height="16"
                   fill={`url(#${id}-past)`}
                 />
+              )}
+              {model.events.length === 0 && (
+                <g className="axis-calendar">
+                  {model.ticks.map(({ date, x, kind }, i) => {
+                    const previous = model.ticks[i - 1];
+                    const label =
+                      x - model.todayX > 56 &&
+                      (!previous || x - previous.x > 56);
+                    return (
+                      <g key={date}>
+                        <line
+                          x1={x}
+                          x2={x}
+                          y1={kind === 'month' ? 68 : 80}
+                          y2="100"
+                          className="axis-tick"
+                        />
+                        {label && (
+                          <text
+                            x={x}
+                            y="125"
+                            textAnchor={width - x < 26 ? 'end' : 'middle'}
+                          >
+                            {shortDate(date)}
+                          </text>
+                        )}
+                      </g>
+                    );
+                  })}
+                  <text x={model.todayX} textAnchor="middle" y="50">
+                    今天
+                  </text>
+                </g>
               )}
               <line x1="0" x2={width} y1="92" y2="92" className="axis-line" />
               {model.events.length > 0 &&
@@ -547,7 +580,7 @@ export function NorthAxis({
         </div>
       ) : (
         <p className="small muted">
-          这段时间内暂无节点。添加考试日期、里程碑或任务截止日期后，会出现在这里。
+          这段时间内暂无节点。添加日期后，安排会显示在北轴上。
         </p>
       )}
       {beyond.length > 0 && (

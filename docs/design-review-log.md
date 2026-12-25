@@ -129,3 +129,15 @@ Impeccable 4.11.0 context、源码 detect 退出 0，Career / Income 渲染检�
 - [x] 10. 未发现渐变、阴影和装饰箭头。圆形标记的 50% 用于形状编码，控件圆角使用令牌。
 
 [桌面总览](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/1280-overview.png) · [手机总览](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-overview.png) · [手机副业](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-income.png) · [手机复盘](D:/Projects/NORTHSTAR-backup/phase7-1797149467479/verified/layout-1797149865969/375-review.png)
+
+## 2026-12-13 总览与导航改版
+
+- 空白首页缺少视觉重点，英文入口辨认较慢。导航优先展示中文，桌面保留双语提示。今日焦点可直接新建或查看任务，空北轴使用已有日期刻度。候选任务独占一行，考试倒计时不再随候选数量下移。
+- 修正手机快捷键对比度、日期顺序、侧栏复盘文字折行。Impeccable context 与 detect 手动检查，源码扫描退出 0，总览退出 2，仅 cream-palette，按原设计简报保留暖纸色。
+- npm run check 通过。隔离 Chromium 复核 7 宽度 112 次布局、32 次 axe、21 项键盘与数据检查。证据目录 D:/Projects/NORTHSTAR-backup/ui-20261213-r1，截图 review1366.png、review390.png、example1366.png。此轮仅修改本地工作区，之前的阶段 7 交付包未更新。
+
+## 2026-12-13 模块配色调整
+
+用户要求自主改版并更换原配色。本次以冷白和墨蓝作为公共底色，学业、项目、实习准备、副业、复盘分别用紫、蓝、琥珀、青蓝、莓红识别。原始设计简报保留历史方案。首轮 Impeccable 提示总览和学业标题紫色过重，标题收回墨色并缩小课程选项占用空间。源码与八个本机页面复测均退出 0。新增 18 项对比度测试。npm run check 通过 104 项 Vitest、47 项 Node，Chromium 复核 112 组布局、32 次 axe 及 21 项键盘和数据检查。
+
+证据目录 D:/Projects/NORTHSTAR-backup/ui-20261213-palette-02。桌面和手机总览为 new1366.png 和 new390.png。调整保留在本地工作区。

@@ -7,8 +7,30 @@ import { Button, Dialog, EmptyState, Ledger, Numeral } from '@/ui/primitives';
 type Model = ReturnType<typeof overviewModel>;
 export function NextExamPanel({ model }: { model: Model }) {
   const next = model.nextExam;
+  const radius = 44;
+  const arcLen = 2 * Math.PI * radius * (240 / 360);
+  const urgencyRatio = next
+    ? Math.max(
+        0.12,
+        Math.min(
+          1,
+          1 -
+            next.days /
+              Math.max(model.exam.threshold, next.days + 1),
+        ),
+      )
+    : 0;
+  const dashOffset = arcLen * (1 - urgencyRatio);
+  const reviewPct =
+    next && next.review.total
+      ? Math.round((next.review.done / next.review.total) * 100)
+      : 0;
+
   return (
-    <section className="next-exam stack" aria-labelledby="next-exam-heading">
+    <section
+      className={`next-exam stack${model.exam.active ? ' next-exam--urgent' : ''}`}
+      aria-labelledby="next-exam-heading"
+    >
       <h2 id="next-exam-heading">下一场考试</h2>
       {next ? (
         <>
@@ -19,23 +41,59 @@ export function NextExamPanel({ model }: { model: Model }) {
             {next.course.name}
           </Link>
           <div className="next-exam__countdown">
-            {next.days === 0 ? (
-              <p className="exam-today">今天</p>
-            ) : (
-              <Numeral
-                value={next.days}
-                unit="天"
-                description={`考试日期 ${next.course.examDate}`}
-              />
-            )}
+            <div className="exam-orbital">
+              <svg
+                className="exam-orbital__ring"
+                viewBox="0 0 112 112"
+                aria-hidden="true"
+              >
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={radius}
+                  fill="none"
+                  stroke="var(--rule)"
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${arcLen.toFixed(1)} 400`}
+                  transform="rotate(150 56 56)"
+                />
+                <circle
+                  cx="56"
+                  cy="56"
+                  r={radius}
+                  fill="none"
+                  stroke={model.exam.active ? 'var(--brick)' : 'var(--cobalt)'}
+                  strokeWidth="6.5"
+                  strokeLinecap="round"
+                  strokeDasharray={`${arcLen.toFixed(1)} 400`}
+                  strokeDashoffset={dashOffset.toFixed(1)}
+                  transform="rotate(150 56 56)"
+                />
+              </svg>
+              {next.days === 0 ? (
+                <p className="exam-today">今天</p>
+              ) : (
+                <Numeral
+                  value={next.days}
+                  unit="天"
+                  description={`考试日期 ${next.course.examDate}`}
+                />
+              )}
+            </div>
           </div>
           <p className="next-exam__meta">
             {next.course.examTime ?? '尚未设置考试时间'}；
             {next.course.location ?? '尚未设置考试地点'}
           </p>
-          <p className="next-exam__review">
-            复习任务 {next.review.done} / {next.review.total}
-          </p>
+          <div className="next-exam__review-block">
+            <p className="next-exam__review">
+              复习任务 {next.review.done} / {next.review.total}
+            </p>
+            <div className="exam-meter" aria-hidden="true">
+              <span style={{ width: `${reviewPct}%` }} />
+            </div>
+          </div>
           <Link
             className="exam-source next-exam__action"
             to={`/academic/${encodeURIComponent(next.course.id)}`}
@@ -51,7 +109,7 @@ export function NextExamPanel({ model }: { model: Model }) {
             </Link>
           }
         >
-          尚无未来考试。添加课程与真实考试日期后，这里会显示倒计时。
+          尚无未来考试。添加日期后可查看倒计时。
         </EmptyState>
       )}
     </section>

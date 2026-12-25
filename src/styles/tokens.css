@@ -1,77 +1,124 @@
 :root {
-  color-scheme: light;
-  --paper: #f1ede3;
-  --paper-raised: #fbf9f4;
-  --paper-sunken: #e7e1d3;
-  --ink: #262a28;
-  --ink-muted: #5a5f5b;
-  --rule: #cfc8b8;
-  --edge: #7d776a;
-  --forest: #1d4a38;
-  --forest-hover: #163a2c;
-  --forest-tint: #d6e2d8;
-  --brick: #9c3524;
-  --brick-tint: #ebd3cc;
-  --ochre: #7a5712;
-  --ochre-tint: #e3c16f;
-  --scrim: rgba(38, 42, 40, 0.48);
+  /* Observatory Night (Scheme A V2) — Pure Dark Theme, Zero Green */
+  color-scheme: dark;
+  --paper: #070b13;
+  --paper-sunken: #0b111e;
+  --paper-raised: #101829;
+  --paper-elevated: #152036;
+  --paper-hover: #1a2742;
+
+  --ink: #f1f5fd;
+  --ink-muted: #93a7c6;
+  --rule: #1e2c45;
+  --rule-top: rgba(214, 230, 255, 0.08);
+  --edge: #627799;
+
+  /* Primary Accent: Polaris Brass Gold (replaces legacy --forest token across app) */
+  --forest: #e8b054;
+  --forest-hover: #f4c470;
+  --forest-tint: #1f1b13;
+
+  /* Telemetry Cobalt Blue (completed, verified evidence, hours, saved indicator) */
+  --cobalt: #60a0fa;
+  --cobalt-tint: #111d32;
+
+  /* Alert / Exam Accent: Mars Vermilion */
+  --brick: #f27462;
+  --brick-tint: #261317;
+
+  /* Secondary Warm Amber */
+  --ochre: #e5b869;
+  --ochre-tint: #221b11;
+
+  /* Observatory Left Rail */
+  --rail: #0b111e;
+  --rail-muted: #93a7c6;
+  --rail-current: #211c12;
+  --rail-icon: #e8b054;
+  --rail-hover: #141e33;
+  --rail-rule: #1e2c45;
+  --accent-hover: #f4c470;
+
+  /* Module Accents — Zero Green, WCAG AA >= 4.5:1 */
+  --academic: #b99eff;
+  --academic-wash: #1a152b;
+  --academic-icon: #c8b0ff;
+
+  --projects: #68a8ff;
+  --projects-wash: #111c30;
+  --projects-icon: #85bbff;
+
+  --career: #e8b054;
+  --career-wash: #221b11;
+  --career-icon: #f4c470;
+
+  --income: #6cc5f0;
+  --income-wash: #10202d;
+  --income-icon: #86d3f7;
+
+  --review: #e88fc2;
+  --review-wash: #251523;
+  --review-icon: #f2a8d1;
+
+  --scrim: rgba(4, 7, 14, 0.76);
 
   --font-editorial:
-    'Newsreader Variable', 'Songti SC', 'Noto Serif SC', 'Source Han Serif SC',
-    serif;
+    'Bahnschrift', 'DIN Alternate', 'IBM Plex Sans', 'PingFang SC',
+    'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
   --font-ui:
     'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
     system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
-  --t-numeral: clamp(56px, 8vw, 96px);
+  --font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, monospace;
+
+  --t-numeral: clamp(44px, 6vw, 72px);
   --t-h1: 32px;
-  --t-h2: 22px;
-  --t-h3: 17px;
-  --t-body: 16px;
-  --t-small: 14px;
-  --t-caption: 13px;
+  --t-h2: 20px;
+  --t-h3: 16px;
+  --t-body: 15px;
+  --t-small: 13.5px;
+  --t-caption: 12.5px;
   --lh-numeral: 1;
-  --lh-h1: 40px;
-  --lh-h2: 30px;
-  --lh-h3: 26px;
-  --lh-body: 1.7;
-  --lh-latin: 1.5;
-  --lh-small: 22px;
+  --lh-h1: 38px;
+  --lh-h2: 28px;
+  --lh-h3: 24px;
+  --lh-body: 1.6;
+  --lh-latin: 1.45;
+  --lh-small: 21px;
   --lh-caption: 18px;
-  --text-measure: 38ic;
+  --text-measure: 42ic;
 
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
   --s-4: 16px;
-  --s-5: 24px;
-  --s-6: 32px;
-  --s-7: 48px;
-  --s-8: 64px;
-  --s-9: 96px;
+  --s-5: 22px;
+  --s-6: 28px;
+  --s-7: 40px;
+  --s-8: 56px;
+  --s-9: 88px;
   --r-0: 0;
-  --r-1: 2px;
-  --r-2: 8px;
+  --r-1: 6px;
+  --r-2: 12px;
   --line: 1px;
   --strong-line: 2px;
   --touch: 44px;
-  --mark: 22px;
-  --ledger-row: 56px;
-  --rail-width: 216px;
-  --content-width: 1240px;
-  --dialog-width: 600px;
-  --nav-height: 64px;
+  --mark: 20px;
+  --ledger-row: 54px;
+  --rail-width: 228px;
+  --content-width: 1250px;
+  --dialog-width: 580px;
+  --nav-height: 62px;
   --motion-check: 140ms;
-  --motion-overlay: 160ms;
-  --motion-axis: 700ms;
-  --motion-axis-stagger: 40ms;
-  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  --motion-overlay: 180ms;
+  --motion-axis: 560ms;
+  --motion-axis-stagger: 34ms;
+  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @media (width < 640px) {
   :root {
-    --t-h1: 28px;
-    --lh-h1: 36px;
+    --t-h1: 26px;
+    --lh-h1: 34px;
   }
 }
 
@@ -82,4 +129,46 @@
     --motion-axis: 1ms;
     --motion-axis-stagger: 0ms;
   }
+}
+
+/* Module accents leave error, warning and overdue states unchanged. */
+.workspace-main[data-area='academic'] {
+  --forest: var(--academic);
+  --forest-tint: var(--academic-wash);
+  --forest-hover: var(--academic-icon);
+}
+.rail__links a[href='#/academic'] {
+  --rail-icon: var(--academic-icon);
+}
+.workspace-main[data-area='projects'] {
+  --forest: var(--projects);
+  --forest-tint: var(--projects-wash);
+  --forest-hover: var(--projects-icon);
+}
+.rail__links a[href='#/projects'] {
+  --rail-icon: var(--projects-icon);
+}
+.workspace-main[data-area='career'] {
+  --forest: var(--career);
+  --forest-tint: var(--career-wash);
+  --forest-hover: var(--career-icon);
+}
+.rail__links a[href='#/career'] {
+  --rail-icon: var(--career-icon);
+}
+.workspace-main[data-area='income'] {
+  --forest: var(--income);
+  --forest-tint: var(--income-wash);
+  --forest-hover: var(--income-icon);
+}
+.rail__links a[href='#/income'] {
+  --rail-icon: var(--income-icon);
+}
+.workspace-main[data-area='review'] {
+  --forest: var(--review);
+  --forest-tint: var(--review-wash);
+  --forest-hover: var(--review-icon);
+}
+.rail__links a[href='#/review'] {
+  --rail-icon: var(--review-icon);
 }
