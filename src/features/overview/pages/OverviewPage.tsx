@@ -24,6 +24,7 @@ import {
 import { useWorkspace } from '@/ui/workspace';
 import { NorthAxis } from '../components/NorthAxis';
 import { FocusBreak } from '../components/FocusBreak';
+import { ChoicePicker } from '../components/ChoicePicker';
 import { NextExamPanel, Phase4Status } from '../components/Phase4Summary';
 
 const setup = [
@@ -279,6 +280,7 @@ export function OverviewPage() {
             )}
           </section>
           <FocusBreak />
+          <ChoicePicker />
         </div>
         {!model.exam.active && <NextExamPanel model={model} />}
         {current && (

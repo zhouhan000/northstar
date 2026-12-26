@@ -33,7 +33,20 @@
 }
 .focus-break {
   align-self: start;
+  min-inline-size: 0;
   font-variant-numeric: tabular-nums;
+}
+.choice-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s-1);
+}
+.choice-result {
+  overflow-wrap: anywhere;
+  color: var(--forest);
+}
+.choice-result:not(:empty) {
+  animation: overlay-in var(--motion-check) var(--motion-ease);
 }
 .focus-break > summary {
   color: var(--forest);
