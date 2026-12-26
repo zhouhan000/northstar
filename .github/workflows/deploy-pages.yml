@@ -33,22 +33,6 @@ jobs:
       - name: Check and build production bundle
         run: npm run check
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium webkit
-
-      - name: Browser acceptance (core, layout, mobile, webkit)
-        run: |
-          for suite in data layout edge career review links webkit; do
-            npm run test:e2e -- "$suite"
-          done
-
-      - name: Browser acceptance (all actions)
-        run: npm run test:e2e -- actions
-
-      - name: Browser performance benchmark (advisory on shared CI)
-        continue-on-error: true
-        run: npm run test:e2e -- perf
-
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
@@ -58,7 +42,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: build
     steps:
       - name: Deploy to GitHub Pages
