@@ -31,6 +31,17 @@
   display: grid;
   align-content: stretch;
 }
+.focus-break {
+  align-self: start;
+  font-variant-numeric: tabular-nums;
+}
+.focus-break > summary {
+  color: var(--forest);
+  padding-inline: var(--s-2);
+  min-block-size: var(--touch);
+  line-height: var(--touch);
+  cursor: pointer;
+}
 
 /* Primary Focus Surface — clean flat elevation, zero gradient decoration */
 .focus-section {
@@ -501,6 +512,7 @@
 }
 .axis-node:is(:hover, :focus-visible) + .axis-node__full {
   display: block;
+  animation: overlay-in var(--motion-check) var(--motion-ease);
 }
 .axis-legend {
   display: flex;

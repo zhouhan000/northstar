@@ -23,6 +23,7 @@ import {
 } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
 import { NorthAxis } from '../components/NorthAxis';
+import { FocusBreak } from '../components/FocusBreak';
 import { NextExamPanel, Phase4Status } from '../components/Phase4Summary';
 
 const setup = [
@@ -277,6 +278,7 @@ export function OverviewPage() {
               </>
             )}
           </section>
+          <FocusBreak />
         </div>
         {!model.exam.active && <NextExamPanel model={model} />}
         {current && (

@@ -341,6 +341,7 @@
 @media (width < 640px) {
   .compact-header__bar {
     padding: var(--s-2) var(--s-3);
+    flex-wrap: wrap;
     gap: var(--s-2);
   }
   .compact-header__tools {
@@ -515,5 +516,24 @@
 @media (width<640px) and (hover: none) {
   .compact-header__tools .button[aria-label='键盘快捷键'] {
     display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .nav-icon {
+    transition:
+      scale var(--motion-check) var(--motion-ease),
+      opacity var(--motion-check) var(--motion-ease);
+  }
+  :is([aria-current='page'], .is-current) .nav-icon {
+    scale: 1.1;
+  }
+  :is(a, button):active .nav-icon {
+    scale: 0.92;
+  }
+  .bottom-nav :is(a, button),
+  .top-nav a {
+    transition:
+      background-color var(--motion-check) var(--motion-ease),
+      color var(--motion-check) var(--motion-ease);
   }
 }
