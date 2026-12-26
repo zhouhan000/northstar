@@ -316,6 +316,11 @@ it('AT-DATA-04: requires RESET, supports cancellation and runs all three real re
     );
     expect(store.getState().data.tasks).toHaveLength(tasks);
     expect(store.getState().data.projects).toHaveLength(projects);
+    if (title === '载入演示数据') {
+      expect(values.get(storageKeys.main)).toBe(before);
+      await user.click(screen.getByRole('button', { name: '退出演示' }));
+      continue;
+    }
     expect(values.has(storageKeys.backup)).toBe(true);
   }
 });

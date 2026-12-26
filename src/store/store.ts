@@ -110,8 +110,24 @@ export function createStore({
     saveTimer = undefined;
   }
 
+  let personal: StoreState | undefined;
+  let expected: string | null = null;
+  function conflict() {
+    stopTimer();
+    persistence({ stale: true });
+  }
+  function onStorage(event: StorageEvent) {
+    if (
+      !personal &&
+      state.persistence.mode === 'local' &&
+      (event.key === null || event.key === 'northstar:v1:data') &&
+      storage.isCurrent?.() !== true
+    )
+      conflict();
+  }
   function schedule() {
     stopTimer();
+    if (state.persistence.stale || personal) return;
     saveTimer = setTimeout(() => {
       void flush();
     }, SAVE_DELAY_MS);
@@ -123,6 +139,7 @@ export function createStore({
     envelope: Envelope,
   ) {
     if (result.kind === 'ok') {
+      expected = envelope.savedAt;
       savedRevision = writtenRevision;
       if (state.persistence.mode === 'local') {
         persistence({
@@ -134,11 +151,17 @@ export function createStore({
         persistence({ pending: revision !== savedRevision });
       }
     } else {
-      persistence({ error: { step: 'save', failure: result }, pending: true });
+      if (result.kind === 'conflict') conflict();
+      else
+        persistence({
+          error: { step: 'save', failure: result },
+          pending: true,
+        });
     }
   }
 
   async function flush(): Promise<SaveResult | undefined> {
+    if (personal || state.persistence.stale) return;
     if (disposed || state.phase !== 'ready' || state.persistence.replacing)
       return;
     stopTimer();
@@ -149,7 +172,7 @@ export function createStore({
     if (storage.saveSync) {
       let result: SaveResult;
       try {
-        result = storage.saveSync(envelope);
+        result = storage.saveSync(envelope, expected);
       } catch (error) {
         result = { kind: 'error', reason: failureReason(error) };
       }
@@ -157,7 +180,7 @@ export function createStore({
       return result;
     }
 
-    saving = write(() => storage.save(envelope)).then((result) => {
+    saving = write(() => storage.save(envelope, expected)).then((result) => {
       saving = undefined;
       acceptSave(result, writtenRevision, envelope);
       if (
@@ -186,6 +209,7 @@ export function createStore({
     }));
     if (disposed) return;
     if (loaded.kind === 'ok') {
+      expected = loaded.migrationSource ? null : loaded.envelope.savedAt;
       if (loaded.migrationSource) {
         publish({
           phase: 'recovery',
@@ -259,6 +283,7 @@ export function createStore({
 
   function start() {
     if (!startPromise && !disposed) {
+      lifecycle?.window.addEventListener('storage', onStorage);
       lifecycle?.window.addEventListener('pagehide', onPageHide);
       lifecycle?.document.addEventListener('visibilitychange', onVisibility);
       startPromise = boot();
@@ -353,12 +378,10 @@ export function createStore({
   }
 
   async function estimateUsage(): Promise<UsageResult> {
-    return storage
-      .estimateUsage()
-      .catch((error: unknown) => ({
-        kind: 'unavailable',
-        reason: failureReason(error),
-      }));
+    return storage.estimateUsage().catch((error: unknown) => ({
+      kind: 'unavailable',
+      reason: failureReason(error),
+    }));
   }
 
   async function replace(
@@ -381,6 +404,14 @@ export function createStore({
         return { kind: 'capacity', usage, export: exportSnapshot() };
       }
 
+      if (
+        personal ||
+        state.persistence.stale ||
+        storage.isCurrent?.() === false
+      ) {
+        if (!personal) conflict();
+        return { kind: 'unavailable' };
+      }
       const recovery = state.recovery;
       if (recovery?.kind === 'corrupt' && !recovery.preserved) {
         const raw = await write(() => storage.writeCorrupt(recovery.raw));
@@ -403,8 +434,10 @@ export function createStore({
       }
 
       const replacement = currentEnvelope(data, now);
-      const result = await write(() => storage.save(replacement));
+      const result = await write(() => storage.save(replacement, expected));
+      if (result.kind === 'conflict') conflict();
       if (result.kind !== 'ok') return fail('main', result);
+      expected = now;
 
       clearUndoTimer();
       savedRevision = ++revision;
@@ -454,12 +487,80 @@ export function createStore({
     );
   }
 
+  function enterDemo(): ReplacementResult {
+    if (
+      personal ||
+      state.phase !== 'ready' ||
+      state.persistence.replacing ||
+      saving ||
+      state.persistence.stale
+    )
+      return { kind: 'unavailable' };
+    stopTimer();
+    clearUndoTimer();
+    personal = { ...state, undo: undefined };
+    publish({
+      data: seeds.demo(clock),
+      undo: undefined,
+      warnings: [],
+      persistence: {
+        mode: 'memory',
+        demo: true,
+        pending: false,
+        replacing: false,
+      },
+    });
+    return { kind: 'ok' };
+  }
+  function exitDemo() {
+    if (!personal) return;
+    clearUndoTimer();
+    const original = personal;
+    personal = undefined;
+    publish(original);
+    if (storage.isCurrent?.() === false) conflict();
+    else if (original.persistence.pending && !pauseAutomaticSave) schedule();
+    else savedRevision = revision;
+  }
+  async function reloadLatest() {
+    if (
+      personal ||
+      state.persistence.replacing ||
+      saving ||
+      !state.persistence.stale
+    )
+      return;
+    stopTimer();
+    clearUndoTimer();
+    expected = null;
+    pauseAutomaticSave = false;
+    publish({
+      ...bootingState(storage.mode),
+      undo: undefined,
+      recovery: undefined,
+    });
+    await boot();
+  }
+  async function inspectBackup() {
+    if (personal) return;
+    const b = await storage.readBackup();
+    if (b.kind === 'ok')
+      return {
+        at: b.entry.at,
+        reason: b.entry.reason,
+        count: Object.values(b.envelope.data).reduce<number>(
+          (n, v) => n + (Array.isArray(v) ? v.length : 0),
+          0,
+        ),
+      };
+  }
   async function resetTo(
     mode: SeedMode,
     confirmation: string,
     acknowledgeCapacity = false,
   ): Promise<ReplacementResult> {
     if (confirmation !== 'RESET') return { kind: 'cancelled' };
+    if (mode === 'demo') return enterDemo();
     const checked = validateChange(seeds[mode](clock));
     if (checked.kind === 'invalid') return checked;
     return replace(checked.data, 'reset', [], acknowledgeCapacity);
@@ -469,14 +570,15 @@ export function createStore({
     confirmation: Confirmation,
   ): Promise<ReplacementResult> {
     if (!confirmation.confirmed) return { kind: 'cancelled' };
-    if (state.phase !== 'recovery' || state.recovery?.kind !== 'corrupt')
+    if (
+      personal ||
+      (state.phase !== 'ready' && state.recovery?.kind !== 'corrupt')
+    )
       return { kind: 'unavailable' };
-    const backup = await storage
-      .readBackup()
-      .catch((error: unknown) => ({
-        kind: 'unavailable' as const,
-        reason: failureReason(error),
-      }));
+    const backup = await storage.readBackup().catch((error: unknown) => ({
+      kind: 'unavailable' as const,
+      reason: failureReason(error),
+    }));
     if (backup.kind !== 'ok')
       return {
         kind: 'invalid',
@@ -487,7 +589,7 @@ export function createStore({
           },
         ],
       };
-    if (state.phase !== 'recovery') return { kind: 'unavailable' };
+    if (personal) return { kind: 'unavailable' };
     return replace(
       backup.envelope.data,
       'import',
@@ -524,6 +626,10 @@ export function createStore({
     undo,
     flush,
     replaceAll,
+    enterDemo,
+    exitDemo,
+    reloadLatest,
+    inspectBackup,
     resetTo,
     restoreBackup,
     confirmMigration,
@@ -534,6 +640,7 @@ export function createStore({
       disposed = true;
       stopTimer();
       clearUndoTimer();
+      lifecycle?.window.removeEventListener('storage', onStorage);
       lifecycle?.window.removeEventListener('pagehide', onPageHide);
       lifecycle?.document.removeEventListener('visibilitychange', onVisibility);
       listeners.clear();

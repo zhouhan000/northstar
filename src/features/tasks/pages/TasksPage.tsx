@@ -1,9 +1,11 @@
+import { useCompact } from '@/ui/useCompact';
+import { searchTasks } from '@/domain/selectors/taskSearch';
+import { TextInput } from '@/ui/primitives';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { addDays, diffDays } from '@/domain/dates';
+import { diffDays } from '@/domain/dates';
 import {
   areaLabels,
-  compareTaskDates,
   priorityLabels,
   rankTasks,
   taskArea,
@@ -99,61 +101,24 @@ export function TasksPage() {
       label: `技能　${value.name}`,
     })),
   ];
-  const [associationKey, ...associationIdParts] =
-    filters.association.split(':');
-  const associationId = associationIdParts.join(':');
-  const tasks = data.tasks
-    .filter((task) => {
-      if (source) return task.id === source;
-      if (weekly && !week.taskIds.includes(task.id)) return false;
-      if (filters.status && task.status !== filters.status) return false;
-      if (filters.area && taskArea(task, data) !== filters.area) return false;
-      if (
-        associationKey === 'skillIds' &&
-        !task.skillIds.includes(associationId)
-      )
-        return false;
-      if (
-        (associationKey === 'goalId' ||
-          associationKey === 'courseId' ||
-          associationKey === 'projectId' ||
-          associationKey === 'milestoneId') &&
-        task[associationKey] !== associationId
-      )
-        return false;
-      const due = task.dueDate;
-      return (
-        !filters.due ||
-        (filters.due === 'none' && !due) ||
-        Boolean(
-          due &&
-          ((filters.due === 'late' &&
-            due < today &&
-            (task.status === 'todo' || task.status === 'doing')) ||
-            (filters.due === 'today' && due === today) ||
-            (filters.due === 'soon' &&
-              due >= today &&
-              due <= addDays(today, 7))),
-        )
-      );
-    })
-    .sort((a, b) => {
-      if (filters.sort === 'priority')
-        return a.priority - b.priority || compareTaskDates(a, b);
-      if (filters.sort === 'date') return compareTaskDates(a, b);
-      const scoreA = scores.get(a.id)?.score ?? -Infinity,
-        scoreB = scores.get(b.id)?.score ?? -Infinity;
-      return (
-        (scoreA === scoreB ? 0 : scoreB - scoreA) || compareTaskDates(a, b)
-      );
-    });
-
+  const compact = useCompact();
+  const [term, setTerm] = useState('');
+  const tasks = searchTasks(
+    data,
+    today,
+    filters,
+    term,
+    scores,
+    source,
+    weekly ? week.taskIds : undefined,
+  );
   const update = (key: Filter, value: string) => {
     showTasks(24);
     setFilters((previous) => ({ ...previous, [key]: value }));
   };
   const clear = () => {
     showTasks(24);
+    setTerm('');
     setFilters(defaults);
     setParams({});
   };
@@ -174,6 +139,24 @@ export function TasksPage() {
     ],
     ['sort', '排序', '', Object.entries(sorts)],
   ] as const;
+  const controls = filterFields.map(([key, label, empty, options]) => (
+    <Field key={key} label={label}>
+      {(attrs) => (
+        <Select
+          {...attrs}
+          value={filters[key]}
+          onChange={(event) => update(key, event.target.value)}
+        >
+          {empty && <option value="">{empty}</option>}
+          {options.map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      )}
+    </Field>
+  ));
   return (
     <>
       <PageHeader
@@ -196,24 +179,39 @@ export function TasksPage() {
         </div>
         {!source && (
           <div className="task-filters">
-            {filterFields.map(([key, label, empty, options]) => (
-              <Field key={key} label={label}>
-                {(attrs) => (
-                  <Select
-                    {...attrs}
-                    value={filters[key]}
-                    onChange={(event) => update(key, event.target.value)}
-                  >
-                    {empty && <option value="">{empty}</option>}
-                    {options.map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
-            ))}
+            <Field label="搜索任务标题或备注">
+              {(attrs) => (
+                <TextInput
+                  {...attrs}
+                  type="search"
+                  value={term}
+                  onChange={(e) => {
+                    showTasks(24);
+                    setTerm(e.target.value);
+                  }}
+                />
+              )}
+            </Field>
+            {compact ? (
+              <>
+                {controls[0]}
+                <details className="task-details task-extra">
+                  <summary>
+                    更多筛选条件（已激活{' '}
+                    {
+                      filterFields
+                        .slice(1)
+                        .filter(([key]) => filters[key] !== defaults[key])
+                        .length
+                    }{' '}
+                    项）
+                  </summary>
+                  <div className="stack">{controls.slice(1)}</div>
+                </details>
+              </>
+            ) : (
+              controls
+            )}
           </div>
         )}
         {(weekly || source) && (

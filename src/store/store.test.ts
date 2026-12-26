@@ -80,6 +80,12 @@ describe('stage 1 data layer', () => {
       expect(store.getState().data.tasks).toHaveLength(tasks);
       expect(store.getState().data.projects).toHaveLength(projects);
       expect(store.getState().data.orders).toHaveLength(0);
+      if (mode === 'demo') {
+        expect(storage.get(storageKeys.main)).toBe(original);
+        expect(storage.has(storageKeys.backup)).toBe(false);
+        store.exitDemo();
+        continue;
+      }
       expect(
         JSON.parse(storage.get(storageKeys.backup)!).envelope.data,
       ).toEqual(JSON.parse(JSON.stringify(before)));

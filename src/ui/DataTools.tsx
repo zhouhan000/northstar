@@ -46,7 +46,7 @@ const resetOptions = [
   {
     id: 'demo',
     title: '载入演示数据',
-    detail: '用明确标注的示例记录替换当前数据。',
+    detail: '在内存中预览示例，个人记录和备份保持不变。',
   },
   {
     id: 'empty',
@@ -76,6 +76,8 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
   const { store, notify, exportCurrent } = useWorkspace();
   const state = useStore(store, (snapshot) => snapshot);
   const { persistence, data, recovery: recoveryState } = state;
+  const [backup, setBackup] =
+    useState<Awaited<ReturnType<typeof store.inspectBackup>>>();
   const [usage, setUsage] = useState<UsageResult>();
   const [operation, setOperation] = useState<Operation>();
   const [reading, setReading] = useState(false);
@@ -90,6 +92,9 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
   const formId = useId();
   useEffect(() => {
     let active = true;
+    void store.inspectBackup().then((b) => {
+      if (active) setBackup(b);
+    });
     void store.estimateUsage().then((result) => {
       if (active) setUsage(result);
     });
@@ -169,7 +174,9 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
             ? '已从备份恢复数据'
             : operation.kind === 'migration'
               ? '已迁移数据'
-              : '已重置数据';
+              : operation.mode === 'demo'
+                ? '已进入演示工作区'
+                : '已重置数据';
       notify(
         store.getState().persistence.mode === 'memory'
           ? `${action}。本次改动仅保留在内存中。`
@@ -231,6 +238,7 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
   const fileInfo =
     operation?.kind === 'import' ? operation.imported.preview : undefined;
 
+  if (persistence.demo) return <p>退出演示后可管理个人记录和备份。</p>;
   return (
     <section
       id="local-data"
@@ -338,22 +346,53 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
           应用保留了原存储键。请下载原文，再尝试释放存储空间。
         </Banner>
       )}
+      {!recovery && (
+        <section>
+          <h3>最近自动备份</h3>
+          {backup ? (
+            <>
+              <p>
+                {new Date(backup.at).toLocaleString('zh-CN', {
+                  timeZone: data.settings.timezone,
+                })}{' '}
+                ·{' '}
+                {
+                  { reset: '重置', migration: '迁移', import: '导入或恢复' }[
+                    backup.reason
+                  ]
+                }{' '}
+                · {backup.count} 条记录
+              </p>
+              <Button
+                variant="secondary"
+                onClick={() => open({ kind: 'restore' })}
+              >
+                从上次备份恢复
+              </Button>
+            </>
+          ) : (
+            <p>暂无可用备份</p>
+          )}
+        </section>
+      )}
       <div className="reset-list">
         <h3>重置数据</h3>
         <p className="small muted prose">
           重置会替换本地数据。只有有效备份或导出文件可用于恢复。
         </p>
-        {resetOptions.map(({ id, title, detail }) => (
-          <div className="reset-row" key={id}>
-            <p className="small muted">{detail}</p>
-            <Button
-              variant={id === 'empty' ? 'danger' : 'secondary'}
-              onClick={() => open({ kind: 'reset', mode: id, title })}
-            >
-              {title}
-            </Button>
-          </div>
-        ))}
+        {resetOptions
+          .filter(({ id }) => !recovery || id !== 'demo')
+          .map(({ id, title, detail }) => (
+            <div className="reset-row" key={id}>
+              <p className="small muted">{detail}</p>
+              <Button
+                variant={id === 'empty' ? 'danger' : 'secondary'}
+                onClick={() => open({ kind: 'reset', mode: id, title })}
+              >
+                {title}
+              </Button>
+            </div>
+          ))}
       </div>
       {operation && (
         <Dialog
@@ -412,9 +451,11 @@ export function DataTools({ recovery = false }: { recovery?: boolean }) {
               </div>
             )}
             <p className="prose">
-              {recovery
-                ? '继续将替换当前主数据，已有有效备份将保留。'
-                : '此操作会替换当前数据。应用会先备份当前有效数据，只有备份或导出文件可用于恢复。'}
+              {operation.kind === 'reset' && operation.mode === 'demo'
+                ? '进入临时演示，不会替换个人数据。'
+                : recovery
+                  ? '继续将替换当前主数据，已有有效备份将保留。'
+                  : '此操作会替换当前数据。应用会先备份当前有效数据，只有备份或导出文件可用于恢复。'}
             </p>
             {operation.kind === 'import' && fileInfo && (
               <>

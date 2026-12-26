@@ -28,6 +28,7 @@ import {
   EmptyState,
   Field,
   Ledger,
+  Select,
   Segmented,
   Textarea,
 } from '@/ui/primitives';
@@ -41,7 +42,7 @@ import {
 } from '../forms/AcademicEditors';
 
 export function AcademicPage() {
-  const { store } = useWorkspace();
+  const { store, notify } = useWorkspace();
   const data = useStore(store, (s) => s.data);
   const today = useToday(data.settings.timezone);
   const auto = academicModel(data, today, false).exam.active;
@@ -149,7 +150,27 @@ export function AcademicPage() {
                       >
                         {p.title}
                       </Link>
-                      <span>{MASTERY_LABELS[(p.mastery ?? -1) + 1]}</span>
+                      <Select
+                        aria-label={p.title + '掌握度'}
+                        value={p.mastery ?? ''}
+                        onChange={(e) => {
+                          const value = e.target.value;
+                          if (
+                            store.dispatch(
+                              updateEntity('knowledgePoints', p.id, {
+                                mastery: value === '' ? null : Number(value),
+                              }),
+                            ).kind !== 'ok'
+                          )
+                            notify('未能更新掌握度');
+                        }}
+                      >
+                        {MASTERY_LABELS.map((label, i) => (
+                          <option key={label} value={i === 0 ? '' : i - 1}>
+                            {i === 0 ? label : i - 1 + ' · ' + label}
+                          </option>
+                        ))}
+                      </Select>
                     </li>
                   ))}
                 </ol>

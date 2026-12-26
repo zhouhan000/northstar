@@ -58,3 +58,14 @@ export function weekTime(data: AppData, today: string, fixedStart?: string) {
     count: entries.length,
   };
 }
+
+export function weeklyHours(current: number, previous: number) {
+  const format = (minutes: number) =>
+    (minutes / 60).toFixed(1) + ' 小时（' + minutes + ' 分钟）';
+  const delta = current - previous;
+  return [
+    format(current),
+    format(previous),
+    (delta > 0 ? '+' : '') + format(delta),
+  ];
+}

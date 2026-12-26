@@ -30,8 +30,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production bundle
-        run: npm run build
+      - name: Check and build production bundle
+        run: npm run check
+
+      - name: Browser acceptance
+        run: |
+          npx playwright install --with-deps chromium webkit
+          for suite in data layout edge actions career review links perf webkit; do
+            npm run test:e2e -- "$suite"
+          done
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

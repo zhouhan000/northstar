@@ -1,3 +1,4 @@
+import { useCompact } from '@/ui/useCompact';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import type { overviewModel } from '@/domain/selectors/overview';
@@ -7,6 +8,35 @@ import { Button, Dialog, EmptyState, Ledger, Numeral } from '@/ui/primitives';
 type Model = ReturnType<typeof overviewModel>;
 export function NextExamPanel({ model }: { model: Model }) {
   const next = model.nextExam;
+  const compact = useCompact();
+  if (compact && model.exam.active)
+    return (
+      <section aria-label="下一场考试" className="exam-strip small">
+        <strong>考试期</strong>
+        {next ? (
+          <>
+            <Link to={'/academic/' + encodeURIComponent(next.course.id)}>
+              {next.course.name}
+            </Link>
+            <span>
+              {next.review.total ? (
+                '复习 ' + next.review.done + '/' + next.review.total
+              ) : (
+                <Link to={'/academic/' + encodeURIComponent(next.course.id)}>
+                  尚无复习任务
+                </Link>
+              )}
+            </span>
+            <strong>{next.days === 0 ? '今天' : next.days + ' 天'}</strong>
+          </>
+        ) : (
+          <span>尚无考试日期</span>
+        )}
+        <Link to="/settings" aria-label="调整考试期设置">
+          设置
+        </Link>
+      </section>
+    );
   const radius = 44;
   const arcLen = 2 * Math.PI * radius * (240 / 360);
   const urgencyRatio = next
@@ -14,9 +44,7 @@ export function NextExamPanel({ model }: { model: Model }) {
         0.12,
         Math.min(
           1,
-          1 -
-            next.days /
-              Math.max(model.exam.threshold, next.days + 1),
+          1 - next.days / Math.max(model.exam.threshold, next.days + 1),
         ),
       )
     : 0;
@@ -86,14 +114,23 @@ export function NextExamPanel({ model }: { model: Model }) {
             {next.course.examTime ?? '尚未设置考试时间'}；
             {next.course.location ?? '尚未设置考试地点'}
           </p>
-          <div className="next-exam__review-block">
-            <p className="next-exam__review">
-              复习任务 {next.review.done} / {next.review.total}
+          {next.review.total === 0 ? (
+            <p>
+              尚无复习任务 ·{' '}
+              <Link to={'/academic/' + encodeURIComponent(next.course.id)}>
+                去添加
+              </Link>
             </p>
-            <div className="exam-meter" aria-hidden="true">
-              <span style={{ width: `${reviewPct}%` }} />
+          ) : (
+            <div className="next-exam__review-block">
+              <p className="next-exam__review">
+                复习任务 {next.review.done} / {next.review.total}
+              </p>
+              <div className="exam-meter" aria-hidden="true">
+                <span style={{ width: `${reviewPct}%` }} />
+              </div>
             </div>
-          </div>
+          )}
           <Link
             className="exam-source next-exam__action"
             to={`/academic/${encodeURIComponent(next.course.id)}`}
@@ -237,17 +274,19 @@ export function Phase4Status({ model }: { model: Model }) {
                 {model.career.map((m) => (
                   <p key={m.role.id}>
                     {m.role.name} ·{' '}
-                    {m.evidence === null
-                      ? '要求不足，暂不计算'
-                      : '证据匹配 ' +
-                        m.evidence +
-                        '% · 自评匹配 ' +
-                        m.self +
-                        '%（基于 ' +
-                        m.items.length +
-                        ' 条要求、' +
-                        m.count +
-                        ' 条成果）'}
+                    {!m.hasAssessment
+                      ? '尚无成果证据与技能自评（录入后显示匹配度）'
+                      : m.evidence === null
+                        ? '要求不足，暂不计算'
+                        : '证据匹配 ' +
+                          m.evidence +
+                          '% · 自评匹配 ' +
+                          m.self +
+                          '%（基于 ' +
+                          m.items.length +
+                          ' 条要求、' +
+                          m.count +
+                          ' 条成果）'}
                   </p>
                 ))}
                 <Link className="ledger-link" to="/career/applications">

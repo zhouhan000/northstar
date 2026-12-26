@@ -277,7 +277,7 @@ test('dirty footer cancellation protects the draft and first status completion o
     const edit = within(row).getByRole('button', { name: '编辑' });
     await userEvent.click(edit);
     const dialog = screen.getByRole('dialog', { name: '编辑任务' });
-    await userEvent.click(within(dialog).getByText('任务详情与关联'));
+    expect(within(dialog).getByLabelText('状态')).toBeVisible();
     await userEvent.selectOptions(
       within(dialog).getByLabelText('状态'),
       'done',
@@ -329,7 +329,7 @@ test('quick add as completed still offers the source after skipping optional log
     const dialog = screen.getByRole('dialog', { name: '添加任务' });
     const title = within(dialog).getByLabelText('任务标题');
     fireEvent.change(title, { target: { value: '补录最近完成的任务' } });
-    await userEvent.click(within(dialog).getByText('任务详情与关联'));
+    expect(within(dialog).getByLabelText('状态')).toBeVisible();
     await userEvent.selectOptions(
       within(dialog).getByLabelText('状态'),
       'done',

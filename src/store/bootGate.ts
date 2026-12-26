@@ -32,6 +32,8 @@ export interface StoreState {
     lastSavedAt?: string;
     error?: PersistenceError;
     pending: boolean;
+    stale?: boolean;
+    demo?: boolean;
     replacing: boolean;
   };
   warnings: Issue[];

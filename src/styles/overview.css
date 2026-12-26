@@ -32,18 +32,12 @@
   align-content: stretch;
 }
 
-/* Primary Focus Instrument Panel */
+/* Primary Focus Surface — clean flat elevation, zero gradient decoration */
 .focus-section {
   padding: var(--s-5);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(232, 176, 84, 0.065) 0%,
-      rgba(16, 24, 41, 0) 44%
-    ),
-    var(--paper-raised);
-  border: var(--line) solid rgba(232, 176, 84, 0.36);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  background: var(--paper-raised);
+  border: var(--line) solid var(--border-accent);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
 }
 .focus-section h2 {
@@ -103,7 +97,7 @@
   color: var(--ink);
   text-decoration: underline;
   text-decoration-thickness: var(--line);
-  text-decoration-color: rgba(232, 176, 84, 0.35);
+  text-decoration-color: var(--underline-accent);
   text-underline-offset: var(--s-1);
   overflow-wrap: anywhere;
 }
@@ -130,19 +124,13 @@
   padding: var(--s-5);
   background: var(--paper-raised);
   border: var(--line) solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
   align-content: start;
 }
 .next-exam--urgent {
-  border-color: rgba(242, 116, 98, 0.38);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(242, 116, 98, 0.085) 0%,
-      rgba(16, 24, 41, 0) 48%
-    ),
-    var(--paper-raised);
+  border-color: var(--border-alert);
+  background: var(--paper-raised);
 }
 .exam-orbital {
   display: flex;
@@ -203,7 +191,7 @@
   block-size: 100%;
   border-radius: 3px;
   background: var(--cobalt);
-  transition: width 320ms var(--motion-ease);
+  transition: width var(--motion-overlay) var(--motion-ease);
 }
 
 /* Candidate Queue */
@@ -212,7 +200,7 @@
   padding: var(--s-4) var(--s-5);
   background: var(--paper-raised);
   border: var(--line) solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
   gap: var(--s-2);
 }
@@ -291,7 +279,7 @@
   padding: var(--s-5);
   background: var(--paper-raised);
   border: var(--line) solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
 }
 .axis-head {
@@ -363,7 +351,7 @@
   transform-origin: left;
 }
 .axis-hatch {
-  stroke: rgba(242, 116, 98, 0.3);
+  stroke: var(--axis-overdue);
   stroke-width: var(--line);
   fill: none;
 }
@@ -389,7 +377,7 @@
 }
 .axis-stem {
   fill: none;
-  stroke: rgba(142, 171, 222, 0.36);
+  stroke: var(--axis-stroke);
   stroke-width: 1.2;
 }
 .axis-exam {
@@ -456,15 +444,15 @@
   padding: var(--s-1) var(--s-2);
   border: var(--line) solid var(--rule);
   border-radius: var(--r-1);
-  background: rgba(16, 24, 41, 0.95);
+  background: var(--axis-surface);
   color: var(--ink);
   text-align: start;
   text-decoration: none;
   font-size: 11.5px;
   line-height: 1.25;
   transition:
-    border-color 140ms var(--motion-ease),
-    background 140ms var(--motion-ease);
+    border-color var(--motion-check) var(--motion-ease),
+    background var(--motion-check) var(--motion-ease);
 }
 .axis-node strong {
   overflow: hidden;
@@ -478,7 +466,7 @@
   font-variant-numeric: tabular-nums;
 }
 .axis-node--group {
-  border-color: rgba(232, 176, 84, 0.42);
+  border-color: var(--border-accent-strong);
   background: var(--forest-tint);
 }
 .axis-node--group strong {
@@ -573,7 +561,7 @@
 }
 .axis-list li.axis-list__today {
   background: var(--forest-tint);
-  border-color: rgba(232, 176, 84, 0.36);
+  border-color: var(--border-accent);
   color: var(--forest);
 }
 .axis-list li time {
@@ -594,7 +582,7 @@
   padding: var(--s-1) 0;
   text-align: start;
   text-decoration: underline;
-  text-decoration-color: rgba(142, 171, 222, 0.35);
+  text-decoration-color: var(--link-underline);
   text-underline-offset: var(--s-1);
   overflow-wrap: anywhere;
 }
@@ -661,7 +649,7 @@
   font-size: var(--t-small);
 }
 .axis-group {
-  border: var(--line) solid rgba(232, 176, 84, 0.36);
+  border: var(--line) solid var(--border-accent);
   border-radius: var(--r-1);
   background: var(--paper-elevated);
   padding: var(--s-3) var(--s-4);
@@ -681,7 +669,7 @@
   padding: var(--s-5);
   background: var(--paper-raised);
   border: var(--line) solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
 }
 .summary-records {
@@ -719,7 +707,7 @@
   padding: var(--s-5);
   background: var(--paper-raised);
   border: var(--line) solid var(--rule);
-  box-shadow: inset 0 1px 0 var(--rule-top);
+  box-shadow: var(--shadow-panel);
   border-radius: var(--r-2);
 }
 .overview-front .numeral span {
@@ -763,10 +751,10 @@
   width: 100%;
   background: var(--cobalt);
   border-radius: 3px 3px 0 0;
-  transition: height 280ms var(--motion-ease);
+  transition: height var(--motion-overlay) var(--motion-ease);
 }
 .week-ticks__today .week-tick-track {
-  border-color: rgba(232, 176, 84, 0.45);
+  border-color: var(--border-progress);
 }
 .week-ticks__today .week-tick-track span {
   background: var(--forest);
@@ -867,4 +855,62 @@
   .axis-board--draw :is(.axis-line, .axis-rod) {
     animation-name: none;
   }
+}
+
+.exam-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding-inline: var(--s-2);
+  background: var(--paper-raised);
+  border-radius: var(--r-1);
+}
+.exam-strip strong {
+  color: var(--brick);
+  white-space: nowrap;
+}
+.exam-strip a {
+  display: block;
+  line-height: var(--touch);
+  min-inline-size: var(--touch);
+  text-align: center;
+}
+.exam-strip a:first-of-type:not(:last-child) {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.exam-strip a:last-child {
+  margin-inline-start: auto;
+}
+@media (width<640px) {
+  .focus-section.stack,
+  .focus-explanation {
+    gap: var(--s-2);
+  }
+  .focus-explanation {
+    padding: var(--s-2) var(--s-3);
+  }
+  .focus-explanation summary {
+    line-height: var(--touch);
+    cursor: pointer;
+    font-size: var(--t-small);
+  }
+  .focus-explanation h3 {
+    font-size: var(--t-small);
+  }
+}
+
+@media (width<640px) {
+  .focus-candidates .section-bar {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    flex-wrap: wrap;
+  }
+}
+
+.axis-list--mobile li > .button {
+  grid-column: 1/-1;
+  justify-self: start;
 }

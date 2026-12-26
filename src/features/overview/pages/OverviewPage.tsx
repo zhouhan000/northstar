@@ -1,3 +1,4 @@
+import { useCompact } from '@/ui/useCompact';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { overviewModel } from '@/domain/selectors/overview';
@@ -38,6 +39,8 @@ const weekday = new Intl.DateTimeFormat('zh-CN', {
 export function OverviewPage() {
   const { store, notify, exportCurrent } = useWorkspace();
   const data = useStore(store, (state) => state.data);
+  const compact = useCompact();
+  const sandbox = useStore(store, (s) => s.persistence.demo);
   const replacing = useStore(store, (state) => state.persistence.replacing);
   const today = useToday(data.settings.timezone);
   const model = useMemo(() => overviewModel(data, today), [data, today]);
@@ -53,6 +56,11 @@ export function OverviewPage() {
   const candidates = model.focus.filter(
     ({ task }) => task.id !== current?.task.id,
   );
+  const firstStep =
+    !data.settings.checklistDismissed &&
+    !data.tasks.length &&
+    !data.courses.length &&
+    setup.find(({ id }) => !model.checklist[id]);
   const maxDay = Math.max(
     1,
     ...model.week.days.map(({ completed }) => completed),
@@ -91,6 +99,7 @@ export function OverviewPage() {
         action={
           current && (
             <Button
+              variant="secondary"
               className="overview-add--wide"
               onClick={() => setForm(true)}
             >
@@ -99,7 +108,7 @@ export function OverviewPage() {
           )
         }
       />
-      {model.demo && (
+      {!sandbox && model.demo && (
         <Banner
           title="当前包含演示数据"
           tone="notice"
@@ -119,7 +128,7 @@ export function OverviewPage() {
           清除演示记录前会备份当前数据，并保留个人记录。
         </Banner>
       )}
-      {model.exam.active && (
+      {model.exam.active && !compact && (
         <Banner
           title={model.exam.reason === 'manual' ? '考试期：手动开启' : '考试期'}
           tone="exam"
@@ -172,10 +181,30 @@ export function OverviewPage() {
                 >
                   还没有待办任务。今天想先做什么？
                 </EmptyState>
+                {firstStep && (
+                  <p>
+                    下一步 · <Link to={firstStep.path}>{firstStep.label}</Link>
+                  </p>
+                )}
               </>
             ) : (
               <>
                 <div className="focus-task">
+                  {current !== model.focus[0] && (
+                    <div className="actions small">
+                      候选 {model.focus.indexOf(current) + 1} /{' '}
+                      {model.focus.length}
+                      <Button
+                        variant="text"
+                        onClick={() => {
+                          setAlternate(undefined);
+                          focusHeading.current?.focus();
+                        }}
+                      >
+                        回到首选
+                      </Button>
+                    </div>
+                  )}
                   <p className="small muted">
                     {areaLabels[taskArea(current.task, data)]}
                     {current.task.dueDate
@@ -191,11 +220,25 @@ export function OverviewPage() {
                 </div>
                 <div className="focus-explanation">
                   <h3>为什么是它</h3>
-                  <TaskReasons reasons={current.reasons} />
+                  {compact ? (
+                    <>
+                      <p className="small">
+                        {current.primaryReason} · 总分 {current.score}
+                      </p>
+                      <details key={current.task.id}>
+                        <summary>展开打分明细</summary>
+                        <TaskReasons reasons={current.reasons} />
+                      </details>
+                    </>
+                  ) : (
+                    <TaskReasons reasons={current.reasons} />
+                  )}
                 </div>
                 <div className="actions">
                   <Button
-                    variant="secondary"
+                    variant={
+                      current.task.status === 'doing' ? 'primary' : 'secondary'
+                    }
                     onClick={() => {
                       focusHeading.current?.focus();
                       complete(current.task, true);
@@ -205,7 +248,7 @@ export function OverviewPage() {
                   </Button>
                   {current.task.status === 'todo' && (
                     <Button
-                      variant="text"
+                      variant="primary"
                       onClick={() => {
                         focusHeading.current?.focus();
                         start(current.task);
@@ -247,7 +290,7 @@ export function OverviewPage() {
             </div>
             {candidates.length ? (
               <ol className="candidate-ledger">
-                {candidates.map(({ task, reasons, score }) => (
+                {candidates.map(({ task, reasons, score, deferHint }) => (
                   <li key={task.id}>
                     <div className="candidate-main">
                       <Link to={taskPath(task.id)}>{task.title}</Link>
@@ -257,10 +300,7 @@ export function OverviewPage() {
                       <summary>查看推荐理由</summary>
                       <TaskReasons reasons={reasons} />
                     </details>
-                    {model.exam.active &&
-                      taskArea(task, data) !== 'academic' && (
-                        <p className="small muted">考试后再做</p>
-                      )}
+                    {deferHint && <p className="small muted">{deferHint}</p>}
                   </li>
                 ))}
               </ol>

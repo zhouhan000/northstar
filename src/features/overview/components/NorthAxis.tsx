@@ -49,6 +49,8 @@ export function NorthAxis({
   goals: AppData['goals'];
 }) {
   const [range, setRange] = useState<Range>('30');
+  const [showAll, setShowAll] = useState(false);
+  const [showPast, setShowPast] = useState(false);
   const [list, setList] = useState(false);
   const [expanded, setExpanded] = useState<number>();
   const [compact, setCompact] = useState(
@@ -491,13 +493,35 @@ export function NorthAxis({
                   <strong>今天</strong>
                   <time dateTime={today}>{shortDate(today)}</time>
                 </li>
-                {futureEvents.map(listRow)}
-                {overdueEvents.length > 0 && (
-                  <li className="axis-list__past">
-                    <strong>逾期</strong>
+                {(showAll ? futureEvents : futureEvents.slice(0, 5)).map(
+                  listRow,
+                )}
+                {futureEvents.length > 5 && (
+                  <li>
+                    <Button
+                      variant="text"
+                      aria-expanded={showAll}
+                      onClick={() => setShowAll(!showAll)}
+                    >
+                      {showAll
+                        ? '收起节点'
+                        : '展开其余 ' + (futureEvents.length - 5) + ' 个节点'}
+                    </Button>
                   </li>
                 )}
-                {overdueEvents.map(listRow)}
+                {overdueEvents.length > 0 && (
+                  <li className="axis-list__past">
+                    <Button
+                      variant="text"
+                      aria-expanded={showPast}
+                      onClick={() => setShowPast(!showPast)}
+                    >
+                      逾期 {overdueEvents.length} 项 ·{' '}
+                      {showPast ? '收起' : '展开'}
+                    </Button>
+                  </li>
+                )}
+                {showPast && overdueEvents.map(listRow)}
               </>
             ) : (
               model.events.map(listRow)

@@ -1,89 +1,127 @@
 :root {
-  /* Observatory Night (Scheme A V2) — Pure Dark Theme, Zero Green */
-  color-scheme: dark;
-  --paper: #070b13;
-  --paper-sunken: #0b111e;
-  --paper-raised: #101829;
-  --paper-elevated: #152036;
-  --paper-hover: #1a2742;
+  /* Indigo Native Light (1+3 Hybrid) — Warm Paper + Deep Indigo Ink, Zero Green */
+  color-scheme: light;
+  --paper: #f8f7f3;
+  --paper-sunken: #efede6;
+  --paper-raised: #fdfcf9;
+  --paper-elevated: #f4f2ec;
+  --paper-hover: #e9e6de;
 
-  --ink: #f1f5fd;
-  --ink-muted: #93a7c6;
-  --rule: #1e2c45;
-  --rule-top: rgba(214, 230, 255, 0.08);
-  --edge: #627799;
+  --ink: #1a212b;
+  --ink-muted: #555e6c;
+  --rule: #dfdcd3;
+  --rule-top: rgba(26, 33, 43, 0.04);
+  --edge: #7c7a72;
 
-  /* Primary Accent: Polaris Brass Gold (replaces legacy --forest token across app) */
-  --forest: #e8b054;
-  --forest-hover: #f4c470;
-  --forest-tint: #1f1b13;
+  /* --forest is the legacy primary accent token name (Deep Indigo Ink). */
+  --forest: #214878;
+  --accent-brass: var(--forest);
+  --forest-hover: #17365c;
+  --forest-tint: #e5ecf5;
 
-  /* Telemetry Cobalt Blue (completed, verified evidence, hours, saved indicator) */
-  --cobalt: #60a0fa;
-  --cobalt-tint: #111d32;
+  /* Cohesive Slate-Indigo (completed, verified evidence, hours, saved indicator) */
+  --cobalt: #2a578f;
+  --cobalt-tint: #e8eff8;
 
-  /* Alert / Exam Accent: Mars Vermilion */
-  --brick: #f27462;
-  --brick-tint: #261317;
+  /* Alert / Exam Accent: Warm Crimson */
+  --brick: #a8342f;
+  --brick-tint: #f6e7e6;
 
-  /* Secondary Warm Amber */
-  --ochre: #e5b869;
-  --ochre-tint: #221b11;
+  /* Notice Accent: Warm Amber */
+  --ochre: #805712;
+  --ochre-tint: #f5ecdb;
 
-  /* Observatory Left Rail */
-  --rail: #0b111e;
-  --rail-muted: #93a7c6;
-  --rail-current: #211c12;
-  --rail-icon: #e8b054;
-  --rail-hover: #141e33;
-  --rail-rule: #1e2c45;
-  --accent-hover: #f4c470;
+  /* Surfaces, borders and overlays */
+  --toast-shade: rgba(26, 33, 43, 0.14);
+  --dialog-shade: rgba(26, 33, 43, 0.22);
+  --dock-surface: rgba(241, 239, 233, 0.96);
+  --row-hover: rgba(26, 33, 43, 0.035);
+  --control-hover: rgba(26, 33, 43, 0.055);
+  --track-fill: rgba(26, 33, 43, 0.08);
+  --scroll-thumb: rgba(26, 33, 43, 0.2);
+  --link-underline: rgba(33, 72, 120, 0.34);
+  --axis-stroke: rgba(26, 33, 43, 0.28);
+  --scroll-thumb-hover: rgba(26, 33, 43, 0.36);
+  --panel-clear: rgba(253, 252, 249, 0);
+  --axis-surface: rgba(253, 252, 249, 0.97);
+  --border-notice: rgba(128, 87, 18, 0.32);
+  --brass-halo: rgba(33, 72, 120, 0);
+  --focus-wash: rgba(33, 72, 120, 0.04);
+  --active-wash: rgba(33, 72, 120, 0.07);
+  --selection: rgba(33, 72, 120, 0.18);
+  --underline-accent: rgba(33, 72, 120, 0.34);
+  --border-accent: rgba(33, 72, 120, 0.28);
+  --border-accent-strong: rgba(33, 72, 120, 0.42);
+  --border-progress: rgba(33, 72, 120, 0.44);
+  --exam-wash: rgba(168, 52, 47, 0.055);
+  --alert-wash: rgba(168, 52, 47, 0.1);
+  --axis-overdue: rgba(168, 52, 47, 0.28);
+  --border-alert: rgba(168, 52, 47, 0.32);
+  --border-danger: rgba(168, 52, 47, 0.4);
+  --alert-surface: rgba(246, 231, 230, 0.95);
+  --cobalt-halo: rgba(42, 87, 143, 0);
+  --border-cobalt: rgba(42, 87, 143, 0.28);
+  --saved-glow: rgba(42, 87, 143, 0);
+  --shadow-panel: 0 1px 2px rgba(26, 33, 43, 0.04);
+  --shadow-dialog: 0 18px 44px var(--dialog-shade);
+  --shadow-toast: 0 10px 26px var(--toast-shade);
+  --shadow-saved: none;
+  --shadow-active: none;
 
-  /* Module Accents — Zero Green, WCAG AA >= 4.5:1 */
-  --academic: #b99eff;
-  --academic-wash: #1a152b;
-  --academic-icon: #c8b0ff;
+  /* Native Left Rail */
+  --rail: #f1efe9;
+  --rail-muted: #555e6c;
+  --rail-current: #e4ebf4;
+  --rail-icon: #214878;
+  --rail-hover: #e8e5dd;
+  --rail-rule: #dfdcd3;
+  --accent-hover: #17365c;
 
-  --projects: #68a8ff;
-  --projects-wash: #111c30;
-  --projects-icon: #85bbff;
+  /* Unified Indigo/Slate Module Accents — Zero Green, Zero Rainbow Clutter */
+  --academic: #2c4f7c;
+  --academic-wash: #e7eef6;
+  --academic-icon: #2c4f7c;
 
-  --career: #e8b054;
-  --career-wash: #221b11;
-  --career-icon: #f4c470;
+  --projects: #244d7e;
+  --projects-wash: #e5edf6;
+  --projects-icon: #244d7e;
 
-  --income: #6cc5f0;
-  --income-wash: #10202d;
-  --income-icon: #86d3f7;
+  --career: #214878;
+  --career-wash: #e5ecf5;
+  --career-icon: #214878;
 
-  --review: #e88fc2;
-  --review-wash: #251523;
-  --review-icon: #f2a8d1;
+  --income: #315175;
+  --income-wash: #e8eef5;
+  --income-icon: #315175;
 
-  --scrim: rgba(4, 7, 14, 0.76);
+  --review: #384e73;
+  --review-wash: #e9edf4;
+  --review-icon: #384e73;
+
+  --scrim: rgba(26, 33, 43, 0.42);
 
   --font-editorial:
-    'Bahnschrift', 'DIN Alternate', 'IBM Plex Sans', 'PingFang SC',
-    'Noto Sans SC', 'Microsoft YaHei', system-ui, sans-serif;
+    'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
+    system-ui, sans-serif;
   --font-ui:
     'IBM Plex Sans', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei',
     system-ui, sans-serif;
   --font-mono: 'IBM Plex Mono', 'Cascadia Mono', ui-monospace, monospace;
 
-  --t-numeral: clamp(44px, 6vw, 72px);
-  --t-h1: 32px;
-  --t-h2: 20px;
-  --t-h3: 16px;
+  --t-numeral: clamp(42px, 5.5vw, 64px);
+  --t-h1: 28px;
+  --t-h2: 19px;
+  --t-h3: 15.5px;
   --t-body: 15px;
   --t-small: 13.5px;
   --t-caption: 12.5px;
   --lh-numeral: 1;
-  --lh-h1: 38px;
-  --lh-h2: 28px;
-  --lh-h3: 24px;
+  --lh-h1: 36px;
+  --lh-h2: 26px;
+  --lh-h3: 23px;
   --lh-body: 1.6;
   --lh-latin: 1.45;
-  --lh-small: 21px;
+  --lh-small: 20px;
   --lh-caption: 18px;
   --text-measure: 42ic;
 
@@ -98,27 +136,123 @@
   --s-9: 88px;
   --r-0: 0;
   --r-1: 6px;
-  --r-2: 12px;
+  --r-2: 10px;
   --line: 1px;
   --strong-line: 2px;
   --touch: 44px;
   --mark: 20px;
-  --ledger-row: 54px;
-  --rail-width: 228px;
-  --content-width: 1250px;
+  --ledger-row: 52px;
+  --rail-width: 224px;
+  --content-width: 1220px;
   --dialog-width: 580px;
   --nav-height: 62px;
   --motion-check: 140ms;
-  --motion-overlay: 180ms;
-  --motion-axis: 560ms;
-  --motion-axis-stagger: 34ms;
-  --motion-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-overlay: 170ms;
+  --motion-axis: 520ms;
+  --motion-axis-stagger: 32ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+:root[data-theme='dark'] {
+  /* Warm Charcoal + Soft Slate-Indigo Dark Mode — Zero Green, Zero Neon Glow */
+  color-scheme: dark;
+  --paper: #171615;
+  --paper-sunken: #121110;
+  --paper-raised: #1f1e1c;
+  --paper-elevated: #272522;
+  --paper-hover: #302e2a;
+
+  --ink: #efece5;
+  --ink-muted: #a8a39a;
+  --rule: #2f2d29;
+  --rule-top: rgba(239, 236, 229, 0.04);
+  --edge: #7c7870;
+
+  --forest: #8db3e4;
+  --accent-brass: var(--forest);
+  --forest-hover: #a4c4ec;
+  --forest-tint: #202936;
+
+  --cobalt: #9bbbe6;
+  --cobalt-tint: #1f2836;
+
+  --brick: #e5867d;
+  --brick-tint: #321f1e;
+
+  --ochre: #dfb773;
+  --ochre-tint: #2f271a;
+
+  --toast-shade: rgba(0, 0, 0, 0.45);
+  --dialog-shade: rgba(0, 0, 0, 0.56);
+  --dock-surface: rgba(27, 26, 24, 0.96);
+  --row-hover: rgba(239, 236, 229, 0.045);
+  --control-hover: rgba(239, 236, 229, 0.07);
+  --track-fill: rgba(239, 236, 229, 0.09);
+  --scroll-thumb: rgba(239, 236, 229, 0.2);
+  --link-underline: rgba(141, 179, 228, 0.36);
+  --axis-stroke: rgba(239, 236, 229, 0.28);
+  --scroll-thumb-hover: rgba(239, 236, 229, 0.36);
+  --panel-clear: rgba(31, 30, 28, 0);
+  --axis-surface: rgba(31, 30, 28, 0.97);
+  --border-notice: rgba(223, 183, 115, 0.32);
+  --brass-halo: rgba(141, 179, 228, 0);
+  --focus-wash: rgba(141, 179, 228, 0.05);
+  --active-wash: rgba(141, 179, 228, 0.09);
+  --selection: rgba(141, 179, 228, 0.28);
+  --underline-accent: rgba(141, 179, 228, 0.36);
+  --border-accent: rgba(141, 179, 228, 0.3);
+  --border-accent-strong: rgba(141, 179, 228, 0.42);
+  --border-progress: rgba(141, 179, 228, 0.44);
+  --exam-wash: rgba(229, 134, 125, 0.07);
+  --alert-wash: rgba(229, 134, 125, 0.14);
+  --axis-overdue: rgba(229, 134, 125, 0.3);
+  --border-alert: rgba(229, 134, 125, 0.36);
+  --border-danger: rgba(229, 134, 125, 0.42);
+  --alert-surface: rgba(50, 31, 30, 0.95);
+  --cobalt-halo: rgba(155, 187, 230, 0);
+  --border-cobalt: rgba(155, 187, 230, 0.32);
+  --saved-glow: rgba(155, 187, 230, 0);
+  --shadow-panel: none;
+  --shadow-dialog: 0 22px 52px var(--dialog-shade);
+  --shadow-toast: 0 12px 30px var(--toast-shade);
+  --shadow-saved: none;
+  --shadow-active: none;
+
+  --rail: #1b1a18;
+  --rail-muted: #a8a39a;
+  --rail-current: #252a33;
+  --rail-icon: #8db3e4;
+  --rail-hover: #242320;
+  --rail-rule: #2e2c28;
+  --accent-hover: #a4c4ec;
+
+  --academic: #95b7e5;
+  --academic-wash: #202936;
+  --academic-icon: #95b7e5;
+
+  --projects: #8db3e4;
+  --projects-wash: #202936;
+  --projects-icon: #8db3e4;
+
+  --career: #8db3e4;
+  --career-wash: #202936;
+  --career-icon: #8db3e4;
+
+  --income: #9bb9e0;
+  --income-wash: #202834;
+  --income-icon: #9bb9e0;
+
+  --review: #a3b8db;
+  --review-wash: #222833;
+  --review-icon: #a3b8db;
+
+  --scrim: rgba(10, 9, 8, 0.72);
 }
 
 @media (width < 640px) {
   :root {
-    --t-h1: 26px;
-    --lh-h1: 34px;
+    --t-h1: 24px;
+    --lh-h1: 32px;
   }
 }
 
@@ -131,7 +265,7 @@
   }
 }
 
-/* Module accents leave error, warning and overdue states unchanged. */
+/* Module accents stay within the cohesive indigo/slate ink family. */
 .workspace-main[data-area='academic'] {
   --forest: var(--academic);
   --forest-tint: var(--academic-wash);

@@ -5,7 +5,10 @@ import type { StorageUsage } from './usage.ts';
 
 export type Unavailable = { kind: 'unavailable'; reason: string };
 export type SaveResult =
-  { kind: 'ok' } | { kind: 'quota' | 'error'; reason: string } | Unavailable;
+  | { kind: 'conflict'; latestSavedAt?: string; reason: string }
+  | { kind: 'ok' }
+  | { kind: 'quota' | 'error'; reason: string }
+  | Unavailable;
 export type LoadResult =
   | { kind: 'empty' }
   | {
@@ -21,10 +24,14 @@ export type BackupReadResult =
 export type UsageResult = ({ kind: 'ok' } & StorageUsage) | Unavailable;
 
 export interface PersistenceAdapter {
+  isCurrent?(): boolean;
   readonly mode?: 'memory';
   load(): Promise<LoadResult>;
-  save(envelope: Envelope): Promise<SaveResult>;
-  saveSync?(envelope: Envelope): SaveResult;
+  save(
+    envelope: Envelope,
+    expectedSavedAt?: string | null,
+  ): Promise<SaveResult>;
+  saveSync?(envelope: Envelope, expectedSavedAt?: string | null): SaveResult;
   readBackup(): Promise<BackupReadResult>;
   writeBackup(entry: BackupEntry): Promise<SaveResult>;
   writeCorrupt(raw: string): Promise<SaveResult>;

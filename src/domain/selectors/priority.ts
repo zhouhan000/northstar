@@ -23,6 +23,8 @@ export function taskArea(task: Task, data: AppData): keyof typeof areaLabels {
 }
 
 export interface TaskScore {
+  deferHint?: string;
+  primaryReason?: string;
   task: Task;
   reasons: { label: string; points: number }[];
   score: number;
@@ -91,6 +93,16 @@ export function scoreTask(
   return {
     task,
     reasons,
+    primaryReason: reasons.reduce((best, item) =>
+      item.points > best.points ? item : best,
+    ).label,
+    deferHint:
+      exam.active &&
+      taskArea(task, data) !== 'academic' &&
+      (days === undefined ||
+        (days > 2 && (!exam.next || days >= exam.next.days)))
+        ? '考试后再做'
+        : undefined,
     score: reasons.reduce((sum, { points }) => sum + points, 0),
   };
 }

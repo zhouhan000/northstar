@@ -85,3 +85,25 @@
 - 增加分路由加载、长列表分批呈现和浏览器验收脚本。修复北轴聚合键盘路径、成果草稿恢复焦点、空工时标记、移动端主按钮竞争和部分控件可访问名称。
 - npm run check 通过，86 项 Vitest 和 47 项 Node。领域与数据行覆盖率 99.42% 和 98.59%。Chromium 与 WebKit 冒烟通过，112 次布局、32 次 axe、354 个控件入口、真实 200% 缩放及 11 组既有浏览器回归完成。
 - 详见 [验收记录](ACCEPTANCE_REPORT.md) 和 [设计复核](design-review-log.md)。AT-ERR-04 按 P1 延期。Impeccable 暖纸色提示按设计规范保留。软件测试未使用真实个人记录。
+
+### 2026-12-26 · 回归第 1 批
+冲突提示、草稿导出、内存演示与正常备份恢复。109 项组件及单元、49 项数据层、Chromium data 通过。 npm run check 通过，Impeccable changed 检测无发现。
+
+### 2026-12-26 · 回归第 2 批
+分段控件热区、减弱动效、模块预加载与路由重试、发布前浏览器门禁。九组通过，actions 六分片共 351 项，触控、焦点、axe 无发现。已加载会话断网切入三个模块成功。 npm run check 通过，Impeccable changed 检测无发现。
+
+### 2026-12-26 · 回归第 3 批
+375×667 考试期标题顶边 278px，完成按钮底边 505px，候选链接与悬浮按钮无重叠。九组浏览器通过，含三模块离线切页。 npm run check 通过，Impeccable changed 检测无发现。
+
+### 2026-12-26 · 回归第 4 批
+首项引导、北轴折叠、任务和技能检索、知识点编辑、工时刻度及复盘差值。109 项 Vitest、50 项数据层与九组浏览器通过。手机核对搜索和建任务，模拟模块下载失败后重试成功且未重载文档。 npm run check 通过，Impeccable changed 检测无发现。
+
+### 2026-12-26 · 回归第 5 批
+集中 30 个透明色与 5 个阴影令牌，扫描 src 下全部业务 CSS，禁绿测试纳入半透明色。修复手机北轴展开按钮挤入标记列，实测展开和收起。110 项 Vitest、50 项数据层与九组浏览器通过。 npm run check 通过，Impeccable changed 检测无发现。
+
+生产构建的全部 JS 与 CSS 按 Vite 输出的 gzip kB 求和（含懒加载分包，不含字体和 HTML）。基线至第 5 批依次为 201.86 → 202.95 → 203.22 → 203.88 → 204.74 → 205.06。
+第 1 批运行 data，第 2 至 5 批运行 data、layout、edge、actions、career、review、links、perf、webkit。actions 按路由拆为 6 份，覆盖全部 351 个入口。仅在本地验收，未执行远端发布。
+
+### 2026-12-26 · 1+3 浅色主题与暖炭深色模式
+- 完成：将默认主题更新为「1+3 蓝黑原生」浅色方案并新增「暖炭夜墨」深色模式（均严格避开绿色、去除光晕与多模块彩虹色）；新增 `src/data/storage/themePreference.ts` 与 `src/ui/useTheme.ts`，在侧栏底部和移动端顶栏提供一键浅/深色切换并持久化至独立键 `northstar:v1:theme`；同步更新 `index.html`、`public/favicon.svg`、`public/manifest.webmanifest`。
+- 验证：`npm run check` 全绿（154 项 Vitest、52 项数据层测试、零警告 Lint、构建通过）；`npm run test:coverage` 数据层行覆盖率 98.24%；Playwright `layout` 回归 32 项（touch / focus / axe 均无发现）；Chromium 1280 与 375 浅/深双模式实测切换、刷新持久化与 axe 无障碍均通过；Impeccable 手动检测无发现。仅保存在本地工作区，未提交 Git 或推送。

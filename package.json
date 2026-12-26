@@ -13,6 +13,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest",
+    "test:e2e": "node --experimental-strip-types tests/e2e/acceptance.mjs",
     "test:run": "vitest run && npm run test:data",
     "test:data": "node --experimental-strip-types --experimental-test-isolation=none --test tests/data-layer/*.test.ts",
     "test:coverage": "node --experimental-strip-types --experimental-test-isolation=none --experimental-test-coverage --test-coverage-lines=90 --test-coverage-include=\"src/domain/**/*.ts\" --test tests/data-layer/*.test.ts && node --experimental-strip-types --experimental-test-isolation=none --experimental-test-coverage --test-coverage-lines=90 --test-coverage-include=\"src/data/**/*.ts\" --test tests/data-layer/*.test.ts",

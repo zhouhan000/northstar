@@ -7,12 +7,12 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { useWorkspace } from '@/ui/workspace';
-import { Button, Dialog, Numeral } from '@/ui/primitives';
+import { Button, Dialog, Numeral, Select, Segmented } from '@/ui/primitives';
 import { PageHeader } from '@/ui/layout/PageHeader';
 import { useStore } from '@/store';
 import type { Entity } from '@/domain/types';
 import { roleMatch, learningTask } from '@/domain/selectors/pathways';
-import { skillEvidence } from '@/domain/selectors/evidence';
+import { filterSkills } from '@/domain/selectors/evidence';
 import {
   changeRequirement,
   createTaskFromGap,
@@ -110,8 +110,12 @@ function Scale({ value, level }: { value: number | null; level: number }) {
   );
 }
 function Skills() {
+  const [category, setCategory] = useState('');
+  const [status, setStatus] = useState('全部');
+
   const { store } = useWorkspace(),
     d = useStore(store, (s) => s.data);
+  const rows = filterSkills(d, category, status);
   const [editor, set] = useState<{
     skillId: string;
     outcome?: Entity<'outcomes'>;
@@ -126,8 +130,34 @@ function Skills() {
         自评由你填写。证据取佐证成果中最高的声明等级，展开技能可核对来源。
       </p>
       {!d.skills.length && <p>先添加一项技能，再用成果记录它的实际应用。</p>}
-      {d.skills.map((s) => {
-        const e = skillEvidence(d, s.id);
+      <p className="small muted">
+        实心条代表证据等级，空心圆代表自评等级，斜纹表示自评高于证据的部分。
+      </p>
+      <div className="actions">
+        <Segmented
+          label="证据状态"
+          name="skill-evidence"
+          value={status}
+          onChange={setStatus}
+          options={['全部', '仅自评待补证据', '已有证据', '未评估'].map(
+            (value) => ({ value, label: value }),
+          )}
+        />
+        <Select
+          aria-label="技能分类"
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+        >
+          <option value="">全部分类</option>
+          {Object.entries(categories).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </Select>
+      </div>
+      {d.skills.length > 0 && !rows.length && <p>没有符合筛选条件的技能。</p>}
+      {rows.map(({ s, e }) => {
         return (
           <details className="skill-row" key={s.id}>
             <summary>

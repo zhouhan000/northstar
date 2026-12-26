@@ -1,4 +1,10 @@
-import { createHashRouter, Link, type RouteObject } from 'react-router-dom';
+import {
+  createHashRouter,
+  useNavigate,
+  useLocation,
+  Link,
+  type RouteObject,
+} from 'react-router-dom';
 import { OverviewPage } from '@/features/overview';
 import { TasksPage } from '@/features/tasks';
 import { AcademicPage, CoursePage } from '@/features/academic';
@@ -12,21 +18,26 @@ import { Banner, Button, EmptyState } from '@/ui/primitives';
 import { useWorkspace } from '@/ui/workspace';
 import { useStore } from '@/store';
 
-import { lazy, Suspense } from 'react';
-const Career = lazy(async () => ({
-  default: (await import('./features/pathways/Career')).Career,
-}));
-const Income = lazy(async () => ({
-  default: (await import('./features/pathways/Income')).Income,
-}));
-const Review = lazy(async () => ({
-  default: (await import('./features/review/Review')).Review,
-}));
-const Page = ({ component: Component }: { component: typeof Career }) => (
-  <Suspense fallback={<p role="status">正在打开页面…</p>}>
-    <Component />
-  </Suspense>
-);
+import { lazy, Suspense, useState } from 'react';
+import { Career, Income, Review } from './preload';
+export { preloadModules } from './preload';
+function Page({ component }: { component: typeof Career }) {
+  const [Component] = useState(() => lazy(component));
+  return (
+    <Suspense
+      fallback={
+        <header className="page-heading" role="status">
+          <div>
+            <p>正在打开页面…</p>
+            <p aria-hidden="true">&nbsp;</p>
+          </div>
+        </header>
+      }
+    >
+      <Component />
+    </Suspense>
+  );
+}
 function NotFound() {
   return (
     <>
@@ -45,6 +56,8 @@ function NotFound() {
 }
 
 export function RouteFallback() {
+  const navigate = useNavigate();
+  const location = useLocation();
   const { store, exportCurrent } = useWorkspace();
   const canExport = useStore(
     store,
@@ -60,6 +73,9 @@ export function RouteFallback() {
         当前页面遇到了意外错误。
       </Banner>
       <div className="actions">
+        <Button onClick={() => void navigate(location, { replace: true })}>
+          重试打开当前页
+        </Button>
         <Link to="/" className="button">
           返回 Overview
         </Link>
@@ -78,9 +94,9 @@ export function createAppRouter() {
     path,
     element:
       path === '/career' ? (
-        <Page component={Career} />
+        <Page key="Career" component={Career} />
       ) : path === '/income' ? (
-        <Page component={Income} />
+        <Page key="Income" component={Income} />
       ) : path === '/projects' ? (
         <ProjectsPage />
       ) : path === '/academic' ? (
@@ -88,7 +104,7 @@ export function createAppRouter() {
       ) : path === '/' ? (
         <OverviewPage />
       ) : (
-        <Page component={Review} />
+        <Page key="Review" component={Review} />
       ),
   }));
   const children: RouteObject[] = [
@@ -104,12 +120,12 @@ export function createAppRouter() {
     ...['/career/skills', '/career/roles/:roleId', '/career/applications'].map(
       (path) => ({
         path,
-        element: <Page component={Career} />,
+        element: <Page key="Career" component={Career} />,
       }),
     ),
     {
       path: '/review/:weekStart',
-      element: <Page component={Review} />,
+      element: <Page key="Review" component={Review} />,
     },
     { path: '/tasks', element: <TasksPage /> },
     { path: '/settings', element: <SettingsPage /> },

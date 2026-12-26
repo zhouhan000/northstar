@@ -8,7 +8,7 @@ import {
   supportedWeek,
   validReviewStart,
 } from '@/domain/selectors/review';
-import { timeCategories } from '@/domain/selectors/weekStats';
+import { timeCategories, weeklyHours } from '@/domain/selectors/weekStats';
 import { useStore, useToday } from '@/store';
 import {
   writeReview,
@@ -59,18 +59,22 @@ function Summary({ stats: s }: { stats: ReturnType<typeof weekStats> }) {
       {Object.values(s.time).some(Boolean) ||
       Object.values(s.previous).some(Boolean) ? (
         <Ledger
-          stacked={false}
+          stacked={true}
           label="每周工时"
           columns={[
             { title: '类别' },
-            { title: '本周（分钟）', numeric: true },
-            { title: '上周（分钟）', numeric: true },
+            { title: '本周', numeric: true },
+            { title: '上周', numeric: true },
+            { title: '较上周', numeric: true },
           ]}
           rows={(
             Object.keys(timeCategories) as (keyof typeof timeCategories)[]
           ).map((k) => ({
             key: k,
-            cells: [timeCategories[k], s.time[k], s.previous[k]],
+            cells: [
+              timeCategories[k],
+              ...weeklyHours(s.time[k], s.previous[k]),
+            ],
           }))}
         />
       ) : (
@@ -115,6 +119,7 @@ const labels = { wins: '做得好的', blockers: '卡住的', lessons: '学到�
 function Week({ start, future }: { start: string; future: boolean }) {
   const { store, notify } = useWorkspace(),
     d = useStore(store, (s) => s.data);
+  const persistence = useStore(store, (s) => s.persistence);
   const r = d.weeklyReviews.find((x) => x.weekStart === start),
     final = r?.status === 'finalized',
     items = r?.nextPriorities ?? [];
@@ -183,6 +188,23 @@ function Week({ start, future }: { start: string; future: boolean }) {
       </section>
       <section className="stack review-section">
         <h2>手写复盘</h2>
+        {r && (
+          <p className="small muted" role="status">
+            {persistence.stale || persistence.error
+              ? '尚未保存到本地'
+              : persistence.mode === 'memory'
+                ? '仅保留在内存中'
+                : persistence.pending
+                  ? '正在保存…'
+                  : persistence.lastSavedAt
+                    ? '本地保存于 ' +
+                      new Date(persistence.lastSavedAt).toLocaleString(
+                        'zh-CN',
+                        { timeZone: d.settings.timezone },
+                      )
+                    : '尚未保存'}
+          </p>
+        )}
         <p className="small muted">
           输入后自动保存。定稿只锁定统计，文字仍可修改。
         </p>

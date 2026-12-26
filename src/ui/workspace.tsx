@@ -59,11 +59,17 @@ function useWorkspaceController(store: Store) {
   const exportCurrent = useCallback(() => {
     const file = store.exportSnapshot();
     if (!file) return;
-    const size = downloadFile(file);
+    const size = downloadFile(
+      store.getState().persistence.stale
+        ? { ...file, filename: file.filename.replace(/\.json$/, '-draft.json') }
+        : file,
+    );
     const { phase, persistence } = store.getState();
     // A backup download is read-only during a failure, pending save or replacement.
     if (
       phase === 'ready' &&
+      !persistence.stale &&
+      !persistence.demo &&
       !persistence.error &&
       !persistence.pending &&
       !persistence.replacing

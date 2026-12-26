@@ -64,7 +64,7 @@ const base = svc.resolvedUrls.local[0];
 const suite = process.argv[2] || 'layout';
 const out = path.join(
   process.env.OUT || 'test-results',
-  suite + '-' + Date.now(),
+  suite + (process.argv[3] ?? '') + '-' + Date.now(),
 );
 fs.mkdirSync(out, { recursive: true });
 const r = { start: new Date(), checks: [], issues: [], shots: [] };
@@ -201,6 +201,9 @@ try {
     }
     case 'data': {
       await fresh(1440, d, '');
+      const other = await c.newPage();
+      await other.goto(base + '#/');
+      await other.locator('main h1').waitFor();
       const R = { keyboardSteps: [] },
         f = d;
       function ck(name, x, y) {
@@ -245,6 +248,25 @@ try {
         'keyboard-created-task',
         (await data()).tasks.some((t) => t.title === '测试键盘任务'),
         true,
+      );
+      await other.getByText('另一标签页已更新数据').waitFor({ timeout: 4000 });
+      const draftDownload = other.waitForEvent('download');
+      await other.getByRole('button', { name: '导出本页草稿' }).click();
+      check(
+        'draft export',
+        (await draftDownload).suggestedFilename().endsWith('-draft.json'),
+      );
+      await other.keyboard.press('q');
+      await other.getByRole('dialog').waitFor();
+      await other.keyboard.insertText('冲突任务');
+      await other.keyboard.press('Control+Enter');
+      await other.waitForTimeout(400);
+      await other.close();
+      const persisted = await data();
+      check(
+        'stale edits and export preserve newer task',
+        persisted.tasks.some((t) => t.title === '测试键盘任务') &&
+          !persisted.tasks.some((t) => t.title === '冲突任务'),
       );
       await tabTo('a[href="#/tasks"]');
       await p.keyboard.press('Enter');
@@ -499,6 +521,94 @@ try {
     }
 
     case 'edge': {
+      await fresh(375, d, '');
+      await p.setViewportSize({ width: 375, height: 667 });
+      await p.locator('.exam-strip').waitFor();
+      const focusTop = await p.locator('.focus-title').boundingBox();
+      const done = await p
+        .locator('.focus-section')
+        .getByRole('button', { name: '完成' })
+        .boundingBox();
+      const quick = await p.locator('.quick-float').boundingBox();
+      const allTasks = await p
+        .locator('.focus-candidates .section-bar a')
+        .boundingBox();
+      check(
+        'exam focus above dock',
+        focusTop.y <= 300 && done.y + done.height < quick.y,
+      );
+      check(
+        'candidate link clear of quick add',
+        allTasks.x + allTasks.width <= quick.x ||
+          allTasks.y >= quick.y + quick.height ||
+          allTasks.y + allTasks.height <= quick.y,
+      );
+      await shot('exam-375');
+      const expand = p.getByRole('button', { name: /展开其余 .* 个节点/ });
+      const compactRows = await p.locator('.axis-list__source').count();
+      check('mobile axis five upcoming rows', compactRows === 5);
+      check(
+        'axis expansion fits one row',
+        (await expand.boundingBox()).height <= 48,
+      );
+      await expand.click();
+      check(
+        'axis reveals extra entries',
+        (await p.locator('.axis-list__source').count()) > compactRows,
+      );
+      await click('收起节点');
+      check(
+        'axis can collapse again',
+        (await p.locator('.axis-list__source').count()) === compactRows,
+      );
+
+      await go('tasks');
+      await p.setViewportSize({ width: 375, height: 812 });
+      await p.getByRole('searchbox').fill('交实验报告');
+      check(
+        'filtered task count',
+        (await p.locator('.task-ledger > li').count()) === 1,
+      );
+      const logTime = await p
+        .getByRole('button', { name: '记录用时', exact: true })
+        .last()
+        .boundingBox();
+      check(
+        'time entry clear of quick add',
+        logTime.x + logTime.width < quick.x,
+      );
+      await go('');
+      await p.waitForTimeout(1600);
+      await c.setOffline(true);
+      for (const route of ['career', 'income', 'review']) {
+        await go(route);
+        check(
+          'offline ' + route,
+          (await p.locator('main h1').innerText())
+            .toLowerCase()
+            .includes(route),
+        );
+      }
+      await c.setOffline(false);
+      // Keep expected request failures on an isolated page.
+      const retryPage = await c.newPage();
+      retryPage.setDefaultTimeout(5000);
+      await retryPage.route('**/Career-*.js*', (route) => route.abort());
+      await retryPage.goto(base + '#/career');
+      await retryPage.getByText('页面载入失败').waitFor();
+      const documentHandle = await retryPage.evaluateHandle(() => document);
+      await retryPage.unroute('**/Career-*.js*');
+      await retryPage.getByText('重试打开当前页').click();
+      await retryPage
+        .locator('main h1')
+        .filter({ hasText: 'Career' })
+        .waitFor();
+      check(
+        'retry without document reload',
+        await documentHandle.evaluate((original) => original === document),
+      );
+      await retryPage.close();
+
       await fresh(1280, d, '');
       check(
         'AT-A11Y-06',
@@ -584,7 +694,11 @@ try {
         );
       let downloads = 0,
         choosers = 0;
-      for (const route of [...routes, 'career/roles/R1', 'recover']) {
+      const actionRoutes = [...routes, 'career/roles/R1', 'recover'];
+      const shard = process.argv[3];
+      if (shard !== undefined) assert.match(shard, /^[0-5]$/);
+      for (const [routeIndex, route] of actionRoutes.entries()) {
+        if (shard !== undefined && routeIndex % 6 !== Number(shard)) continue;
         if (route === 'career/roles/R1') await fresh(1280, d, route);
         // A role fixture opens a new page. Observe events on each active page once.
         if (!p.listenerCount('download')) p.on('download', () => downloads++);

@@ -40,3 +40,21 @@ export function evidenceChanges(
       : [{ skillId, before: previous, after: next }];
   });
 }
+
+export function filterSkills(data: AppData, category: string, status: string) {
+  return data.skills
+    .filter((s) => !category || s.category === category)
+    .map((s) => ({ s, e: skillEvidence(data, s.id) }))
+    .filter(({ s, e }) => {
+      switch (status) {
+        case '仅自评待补证据':
+          return s.selfLevel !== null && e.level === 0;
+        case '已有证据':
+          return e.level > 0;
+        case '未评估':
+          return s.selfLevel === null && e.level === 0;
+        default:
+          return true;
+      }
+    });
+}

@@ -1,18 +1,31 @@
 import { useEffect, useRef, useState } from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { preloadModules } from '@/preload';
 import { useStore } from '@/store';
 import { TaskForm } from '@/features/tasks';
 import { Banner, Button, Dialog, LiveRegion } from '../primitives';
+import { useTheme } from '../useTheme';
 import { useWorkspace } from '../workspace';
-import { BottomNav, Brand, NavRail, TopNav } from './navigation';
+import { BottomNav, Brand, NavRail, ThemeToggle, TopNav } from './navigation';
 
 export function AppShell() {
   const { store, exportCurrent } = useWorkspace();
+  const { theme, toggleTheme } = useTheme();
   const { phase, persistence, data } = useStore(store, (state) => state);
   const [overlay, setOverlay] = useState<'shortcuts' | 'quick'>();
   const { pathname } = useLocation();
   const main = useRef<HTMLElement>(null);
   const recovering = phase === 'recovery';
+  useEffect(() => {
+    if (phase !== 'ready') return;
+    const run = () => void preloadModules();
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(run, { timeout: 1500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const id = setTimeout(run, 600);
+    return () => clearTimeout(id);
+  }, [phase]);
   const error = persistence.error;
   const savedAt = persistence.lastSavedAt;
   const time =
@@ -23,20 +36,23 @@ export function AppShell() {
       minute: '2-digit',
       hourCycle: 'h23',
     }).format(new Date(savedAt));
-  const status =
-    phase === 'booting'
-      ? '正在载入'
-      : recovering
-        ? '需要恢复'
-        : persistence.mode === 'memory'
-          ? '内存模式'
-          : error
-            ? '保存异常'
-            : time
-              ? `已保存 ${time}`
-              : '尚未保存';
+  const status = persistence.stale
+    ? '保存冲突'
+    : persistence.demo
+      ? '演示模式'
+      : phase === 'booting'
+        ? '正在载入'
+        : recovering
+          ? '需要恢复'
+          : persistence.mode === 'memory'
+            ? '内存模式'
+            : error
+              ? '保存异常'
+              : time
+                ? `已保存 ${time}`
+                : '尚未保存';
   const tone =
-    recovering || error
+    recovering || persistence.stale || error
       ? 'error'
       : persistence.mode === 'memory'
         ? 'notice'
@@ -93,6 +109,8 @@ export function AppShell() {
       </a>
       <NavRail
         status={statusView}
+        theme={theme}
+        onToggleTheme={toggleTheme}
         onHelp={() => setOverlay('shortcuts')}
         recovering={recovering}
       />
@@ -101,6 +119,7 @@ export function AppShell() {
           <Brand link={!recovering} />
           <div className="compact-header__tools">
             {statusView}
+            <ThemeToggle theme={theme} onToggle={toggleTheme} />
             {!recovering && (
               <Button
                 variant="text"
@@ -123,7 +142,62 @@ export function AppShell() {
       >
         {phase === 'ready' && (
           <>
-            {persistence.mode === 'memory' && (
+            {persistence.stale && (
+              <Banner
+                tone="notice"
+                title="另一标签页已更新数据"
+                action={
+                  <>
+                    <Button variant="secondary" onClick={exportCurrent}>
+                      导出本页草稿
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (
+                          window.confirm(
+                            '载入最新数据将放弃本页未保存的修改。确定继续？',
+                          )
+                        )
+                          void store.reloadLatest();
+                      }}
+                    >
+                      载入最新数据
+                    </Button>
+                  </>
+                }
+              >
+                自动保存已暂停，请先导出需要保留的改动。
+              </Banner>
+            )}
+            {persistence.demo && (
+              <Banner
+                tone="notice"
+                title="当前处于演示工作区 · 个人记录已安全隔离"
+                action={
+                  <>
+                    <Button variant="secondary" onClick={exportCurrent}>
+                      先导出演示副本
+                    </Button>
+                    <Button
+                      onClick={() => {
+                        if (
+                          !persistence.pending ||
+                          window.confirm(
+                            '演示改动会丢失。如需保留，请取消并先导出演示副本。确定退出？',
+                          )
+                        )
+                          store.exitDemo();
+                      }}
+                    >
+                      退出演示
+                    </Button>
+                  </>
+                }
+              >
+                刷新或退出后将丢弃演示改动。
+              </Banner>
+            )}
+            {!persistence.demo && persistence.mode === 'memory' && (
               <Banner
                 title="本地存储不可用"
                 tone="notice"

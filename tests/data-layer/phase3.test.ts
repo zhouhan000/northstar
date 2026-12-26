@@ -63,6 +63,21 @@ test('R-03 bound exams, urgent exception and score reasons', () => {
   data.settings.examMode = 'on';
   const nonAcademic = { ...data.tasks[1]!, dueDate: '2026-11-01' };
   assert.equal(scoreTask(nonAcademic, data, today)?.score, 150);
+  for (const dueDate of [
+    '2026-12-01',
+    '2026-12-03',
+    '2026-12-04',
+    '2026-12-05',
+  ])
+    assert.equal(
+      scoreTask({ ...nonAcademic, dueDate }, data, today)?.deferHint,
+      undefined,
+    );
+  assert.equal(
+    scoreTask({ ...nonAcademic, dueDate: '2026-12-13' }, data, today)
+      ?.deferHint,
+    '考试后再做',
+  );
   for (const dueDate of ['2026-12-02', '2026-12-03', '2026-12-04']) {
     assert.ok(
       !scoreTask({ ...nonAcademic, dueDate }, data, today)?.reasons.some(
@@ -325,4 +340,41 @@ test('the axis animation runs once in a session even across reloads and survives
   } finally {
     Reflect.deleteProperty(globalThis, 'window');
   }
+});
+
+test('local task search, skill evidence filters and hour deltas', async () => {
+  const { searchTasks } =
+    await import('../../src/domain/selectors/taskSearch.ts');
+  const { weeklyHours } =
+    await import('../../src/domain/selectors/weekStats.ts');
+  const { filterSkills } =
+    await import('../../src/domain/selectors/evidence.ts');
+  const d = fixedWeek();
+  d.tasks[0]!.notes = 'SQL Index';
+  const filters = {
+    status: '',
+    association: '',
+    area: '',
+    due: '',
+    sort: 'score',
+  };
+  assert.deepEqual(
+    searchTasks(d, today, filters, ' sql INDEX ', new Map(), null),
+    [d.tasks[0]],
+  );
+  assert.equal(
+    searchTasks(d, today, filters, d.tasks[0]!.title, new Map(), null).length,
+    1,
+  );
+  assert.equal(weeklyHours(300, 180)[2], '+2.0 小时（120 分钟）');
+  assert.equal(weeklyHours(0, 30)[2], '-0.5 小时（-30 分钟）');
+  d.outcomes = [];
+  d.skills[0]!.selfLevel = null;
+  assert.ok(filterSkills(d, '', '未评估').some(({ s }) => s === d.skills[0]));
+  d.skills[0]!.selfLevel = 2;
+  assert.ok(
+    filterSkills(d, d.skills[0]!.category, '仅自评待补证据').some(
+      ({ s }) => s === d.skills[0],
+    ),
+  );
 });

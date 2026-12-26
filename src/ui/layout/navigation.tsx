@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import type { ThemeMode } from '@/data/storage';
 import { Button, Sheet } from '../primitives';
 
 export const moduleLinks = [
@@ -101,12 +102,52 @@ function MenuLinks({
   ));
 }
 
+export function ThemeToggle({
+  theme,
+  onToggle,
+}: {
+  theme: ThemeMode;
+  onToggle: () => void;
+}) {
+  const dark = theme === 'dark';
+  return (
+    <Button
+      variant="text"
+      className="theme-toggle"
+      onClick={onToggle}
+      aria-pressed={dark}
+      aria-label={dark ? '切换到浅色模式' : '切换到深色模式'}
+    >
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.75"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        {dark ? (
+          <path d="M12 4V2m0 20v-2m6.36-13.64 1.42-1.42M4.22 19.78l1.42-1.42M20 12h2M2 12h2m14.36 6.36 1.42 1.42M4.22 4.22l1.42 1.42M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+        ) : (
+          <path d="M20.2 14.8A8.2 8.2 0 1 1 9.2 3.8a6.6 6.6 0 0 0 11 11Z" />
+        )}
+      </svg>
+      <span>{dark ? '浅色模式' : '深色模式'}</span>
+    </Button>
+  );
+}
+
 export function NavRail({
   status,
+  theme,
+  onToggleTheme,
   onHelp,
   recovering,
 }: {
   status: ReactNode;
+  theme: ThemeMode;
+  onToggleTheme: () => void;
   onHelp: () => void;
   recovering: boolean;
 }) {
@@ -123,11 +164,14 @@ export function NavRail({
       )}
       <footer className="rail__footer">
         {status}
-        {!recovering && (
-          <Button variant="text" onClick={onHelp} className="help-link">
-            键盘快捷键
-          </Button>
-        )}
+        <div className="rail__footer-actions">
+          <ThemeToggle theme={theme} onToggle={onToggleTheme} />
+          {!recovering && (
+            <Button variant="text" onClick={onHelp} className="help-link">
+              键盘快捷键
+            </Button>
+          )}
+        </div>
       </footer>
     </aside>
   );
@@ -185,8 +229,13 @@ export function BottomNav({ onQuick }: { onQuick: () => void }) {
     <>
       <div className="mobile-dock">
         <div className="mobile-dock__actions">
-          <Button variant="secondary" className="quick-float" onClick={onQuick}>
-            快速添加
+          <Button
+            variant="secondary"
+            className="quick-float"
+            aria-label="快速添加任务"
+            onClick={onQuick}
+          >
+            ＋ 任务
           </Button>
         </div>
         <nav className="bottom-nav" aria-label="主导航">

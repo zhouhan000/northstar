@@ -40,6 +40,8 @@ export function roleMatch(d: AppData, r: Entity<'roles'>) {
     items.length < 3 ? null : Math.round((100 * v) / total);
   return {
     role: r,
+    hasAssessment:
+      count > 0 || d.skills.some((s) => ids.has(s.id) && s.selfLevel !== null),
     count,
     items,
     evidence: percent(evidence),

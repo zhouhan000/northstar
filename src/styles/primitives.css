@@ -16,9 +16,9 @@
   line-height: var(--lh-latin);
   text-align: center;
   transition:
-    background 140ms var(--motion-ease),
-    border-color 140ms var(--motion-ease),
-    color 140ms var(--motion-ease);
+    background var(--motion-check) var(--motion-ease),
+    border-color var(--motion-check) var(--motion-ease),
+    color var(--motion-check) var(--motion-ease);
 }
 .button--primary:focus-visible,
 .button--confirm-danger:focus-visible {
@@ -136,6 +136,7 @@ textarea.control {
   inline-size: var(--mark);
   block-size: var(--mark);
   margin: 0;
+  border-radius: 50%;
 }
 .segments {
   min-inline-size: 0;
@@ -151,16 +152,21 @@ textarea.control {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s-1);
-  padding: 3px;
+  padding: 0 var(--s-1);
   border-radius: var(--r-1);
   background: var(--paper-sunken);
   border: var(--line) solid var(--rule);
 }
 .segments label {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--touch);
+  cursor: pointer;
   position: relative;
   flex: 1;
 }
 .segments label span {
+  flex: 1;
   display: grid;
   white-space: nowrap;
   place-content: center;
@@ -173,8 +179,8 @@ textarea.control {
   color: var(--ink-muted);
   font-size: var(--t-small);
   transition:
-    background 140ms var(--motion-ease),
-    color 140ms var(--motion-ease);
+    background var(--motion-check) var(--motion-ease),
+    color var(--motion-check) var(--motion-ease);
 }
 .segments input:checked + span {
   background: var(--paper-elevated);
@@ -204,21 +210,17 @@ textarea.control {
 }
 .banner--notice {
   background: var(--ochre-tint);
-  border-color: rgba(229, 184, 105, 0.34);
+  border-color: var(--border-notice);
   border-inline-start-color: var(--ochre);
 }
 .banner--exam {
-  background: linear-gradient(
-    90deg,
-    rgba(242, 116, 98, 0.16) 0%,
-    rgba(38, 19, 23, 0.85) 100%
-  );
-  border-color: rgba(242, 116, 98, 0.38);
+  background: var(--brick-tint);
+  border-color: var(--border-alert);
   border-inline-start-color: var(--brick);
 }
 .banner--error {
   background: var(--brick-tint);
-  border-color: rgba(242, 116, 98, 0.42);
+  border-color: var(--border-danger);
   border-inline-start-color: var(--brick);
 }
 .banner p {
@@ -251,7 +253,7 @@ textarea.control {
 }
 .tag--completed {
   background: var(--cobalt-tint);
-  border-color: rgba(96, 160, 250, 0.36);
+  border-color: var(--border-cobalt);
   color: var(--cobalt);
 }
 .tag--completed .tag__mark {
@@ -261,7 +263,7 @@ textarea.control {
 }
 .tag--blocked {
   background: var(--brick-tint);
-  border-color: rgba(242, 116, 98, 0.38);
+  border-color: var(--border-alert);
   color: var(--brick);
 }
 .tag--blocked .tag__mark {
@@ -316,7 +318,7 @@ textarea.control {
   border-radius: var(--r-2);
   background: var(--paper-raised);
   color: var(--ink);
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+  box-shadow: var(--shadow-dialog);
 }
 .dialog[open] {
   animation: overlay-in var(--motion-overlay) var(--motion-ease);
@@ -373,8 +375,8 @@ textarea.control {
   border-radius: var(--r-2);
   color: var(--ink);
   background: var(--paper-hover);
-  border: var(--line) solid rgba(232, 176, 84, 0.42);
-  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  border: var(--line) solid var(--border-accent-strong);
+  box-shadow: var(--shadow-toast);
   animation: overlay-in var(--motion-overlay) var(--motion-ease);
   display: flex;
   gap: var(--s-3);
@@ -416,7 +418,7 @@ textarea.control {
   .toast-stack {
     inset-block-end: calc(
       var(--nav-height) + var(--touch) + env(safe-area-inset-bottom) +
-        var(--s-5)
+        var(--s-3)
     );
   }
   .dialog__footer {

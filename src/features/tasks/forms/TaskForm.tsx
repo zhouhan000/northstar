@@ -220,11 +220,51 @@ export function TaskForm({
             )}
           </Field>
         </div>
+        <div className="field-pair">
+          <Field label="预估分钟" error={errors.estimateMin}>
+            {(attrs) => (
+              <TextInput
+                {...attrs}
+                type="number"
+                min={1}
+                step={1}
+                name="estimateMin"
+                defaultValue={initial?.estimateMin}
+              />
+            )}
+          </Field>
+          <Field label="状态">
+            {(attrs) => (
+              <Select
+                {...attrs}
+                name="status"
+                defaultValue={initial?.status ?? 'todo'}
+              >
+                {Object.entries(statusLabels).map(([value, label]) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+        </div>{' '}
         <details
           className="task-details"
-          open={task || defaults ? true : undefined}
+          open={Boolean(
+            initial?.notes ||
+            initial?.goalId ||
+            initial?.projectId ||
+            initial?.courseId ||
+            initial?.milestoneId ||
+            initial?.skillIds?.length ||
+            errors.projectId ||
+            errors.milestoneId ||
+            errors.courseId ||
+            errors.goalId,
+          )}
         >
-          <summary>任务详情与关联</summary>
+          <summary>关联与备注</summary>
           <div className="stack">
             <Field label="备注">
               {(attrs) => (
@@ -236,33 +276,7 @@ export function TaskForm({
               )}
             </Field>
             <div className="field-pair">
-              <Field label="预估分钟" error={errors.estimateMin}>
-                {(attrs) => (
-                  <TextInput
-                    {...attrs}
-                    type="number"
-                    min={1}
-                    step={1}
-                    name="estimateMin"
-                    defaultValue={initial?.estimateMin}
-                  />
-                )}
-              </Field>
-              <Field label="状态">
-                {(attrs) => (
-                  <Select
-                    {...attrs}
-                    name="status"
-                    defaultValue={initial?.status ?? 'todo'}
-                  >
-                    {Object.entries(statusLabels).map(([value, label]) => (
-                      <option key={value} value={value}>
-                        {label}
-                      </option>
-                    ))}
-                  </Select>
-                )}
-              </Field>
+              {' '}
               <Field label="领域">
                 {(attrs) => (
                   <Select

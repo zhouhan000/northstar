@@ -133,7 +133,7 @@ function BandMeter({
         <p>{unit === '小时' ? '本周尚无副业工时记录' : '尚无收入记录'}</p>
       ) : (
         <>
-          <svg viewBox="0 0 300 28" width="100%" aria-hidden="true">
+          <svg viewBox="0 0 300 62" width="100%" aria-hidden="true">
             <path d="M8 14H292" stroke="var(--edge)" />
             <rect
               y="8"
@@ -150,7 +150,29 @@ function BandMeter({
                 strokeWidth="2"
               />
             ))}
-            <circle cx={x(value)} cy="14" r="5" fill="var(--ink)" />
+            {[band.min, band.max].map((v, i) => (
+              <text
+                key={i}
+                x={Math.max(36, Math.min(264, x(v)))}
+                y={i && x(band.max) - x(band.min) < 80 ? 57 : 40}
+                textAnchor="middle"
+                fill="var(--ink-muted)"
+                fontFamily="var(--font-mono)"
+                fontSize="var(--t-small)"
+              >
+                {v}
+              </text>
+            ))}
+            <circle
+              cx={x(value)}
+              cy="14"
+              r="5"
+              fill={
+                unit === '小时' && bandPosition(value, band) === '高于区间'
+                  ? 'var(--ochre)'
+                  : 'var(--ink)'
+              }
+            />
           </svg>
           <p>
             <strong>

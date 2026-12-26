@@ -52,14 +52,46 @@ export function createLocalStorageAdapter(
     }
   }
 
-  const saveSync = (envelope: Envelope) =>
-    write((storage) =>
-      storage.setItem(storageKeys.main, JSON.stringify(envelope)),
-    );
-
+  let baseline: string | null | undefined;
+  function isCurrent() {
+    return baseline === undefined || read(storageKeys.main) === baseline;
+  }
+  function saveSync(
+    envelope: Envelope,
+    expectedSavedAt?: string | null,
+  ): SaveResult {
+    const current = read(storageKeys.main);
+    if (current !== null && typeof current !== 'string') return current;
+    let latestSavedAt: string | undefined;
+    try {
+      latestSavedAt = current ? JSON.parse(current)?.savedAt : undefined;
+    } catch {
+      /* Corrupt snapshots are compared byte for byte. */
+    }
+    if (
+      expectedSavedAt !== undefined &&
+      ((baseline !== undefined && baseline !== current) ||
+        (expectedSavedAt !== null && expectedSavedAt !== latestSavedAt) ||
+        (expectedSavedAt === null &&
+          baseline === undefined &&
+          current !== null))
+    )
+      return {
+        kind: 'conflict',
+        latestSavedAt,
+        reason: '另一标签页已更新数据',
+      };
+    return write((storage) => {
+      const raw = JSON.stringify(envelope);
+      storage.setItem(storageKeys.main, raw);
+      baseline = raw;
+    });
+  }
   return {
+    isCurrent,
     async load(): Promise<LoadResult> {
       const raw = read(storageKeys.main);
+      if (typeof raw === 'string' || raw === null) baseline = raw;
       if (raw === null) return { kind: 'empty' };
       if (typeof raw !== 'string') return raw;
       let input: unknown;
@@ -89,8 +121,8 @@ export function createLocalStorageAdapter(
       };
     },
     saveSync,
-    async save(envelope) {
-      return saveSync(envelope);
+    async save(envelope, expected) {
+      return saveSync(envelope, expected);
     },
     async readBackup(): Promise<BackupReadResult> {
       const raw = read(storageKeys.backup);
