@@ -33,12 +33,21 @@ jobs:
       - name: Check and build production bundle
         run: npm run check
 
-      - name: Browser acceptance
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: Browser acceptance (core, layout, mobile, webkit)
         run: |
-          npx playwright install --with-deps chromium webkit
-          for suite in data layout edge actions career review links perf webkit; do
+          for suite in data layout edge career review links webkit; do
             npm run test:e2e -- "$suite"
           done
+
+      - name: Browser acceptance (all actions)
+        run: npm run test:e2e -- actions
+
+      - name: Browser performance benchmark (advisory on shared CI)
+        continue-on-error: true
+        run: npm run test:e2e -- perf
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
